@@ -247,9 +247,9 @@ export default function AdminDashboard({ username }: { username: string }) {
 
         <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {overviewCards.map((card) => (
-            <div key={card.label} className="rounded-2xl border border-camel-200 bg-camel-100/50 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-camel-700">{card.label}</p>
-              <p className="mt-2 font-serif text-2xl text-camel-900">{card.value}</p>
+            <div key={card.label} className="flex flex-col rounded-2xl border border-camel-200 bg-camel-100/50 p-4">
+              <p className="min-h-8 text-[10px] font-bold uppercase tracking-[0.16em] text-camel-700">{card.label}</p>
+              <p className="mt-auto pt-2 font-serif text-2xl text-camel-900">{card.value}</p>
             </div>
           ))}
         </div>
@@ -285,11 +285,15 @@ export default function AdminDashboard({ username }: { username: string }) {
               })}
             </div>
             <div className="mt-1.5 flex gap-[3px]">
-              {(revenue?.perDay ?? []).map((day) => (
-                <span key={day.date} className={`min-w-0 flex-1 text-center text-[8px] ${day.date === today ? 'font-bold text-camel-800' : 'text-camel-500'}`}>
-                  {Number(day.date.slice(-2))}
-                </span>
-              ))}
+              {(revenue?.perDay ?? []).map((day) => {
+                const dayNum = Number(day.date.slice(-2))
+                const sparseLabel = dayNum === 1 || dayNum % 5 === 0 || day.date === today
+                return (
+                  <span key={day.date} className={`min-w-0 flex-1 text-center text-[10px] sm:text-[8px] ${sparseLabel ? '' : 'hidden sm:block'} ${day.date === today ? 'font-bold text-camel-800' : 'text-camel-700'}`}>
+                    {dayNum}
+                  </span>
+                )
+              })}
             </div>
           </section>
 
@@ -444,7 +448,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                         <button
                           onClick={() => patch(booking.id, { status: 'CONFIRMED' })}
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-camel-800 px-3.5 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-camel-800 h-10 px-3.5 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50"
                         >
                           <Check size={13} /> Xác nhận
                         </button>
@@ -454,7 +458,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                           <button
                             onClick={() => patch(booking.id, { status: 'COMPLETED' })}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 px-3.5 py-2 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 h-10 px-3.5 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
                           >
                             <CheckCheck size={13} /> Hoàn thành
                           </button>
@@ -464,7 +468,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                               setCancelReason('')
                             }}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3.5 py-2 text-[13px] font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 h-10 px-3.5 text-[13px] font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                           >
                             <Ban size={13} /> Hủy
                           </button>
@@ -474,7 +478,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                         <button
                           onClick={() => share(booking)}
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 px-3.5 py-2 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 h-10 px-3.5 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
                         >
                           <Share2 size={13} /> {copiedId === booking.id ? 'Đã copy ✓' : 'Chia sẻ'}
                         </button>
@@ -482,7 +486,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                       <button
                         onClick={() => toggleExpand(booking)}
                         title="Ghi chú & chi tiết"
-                        className="inline-flex items-center gap-1 rounded-full border border-camel-200 bg-camel-100 px-3 py-2 text-[13px] font-medium text-camel-700 transition hover:bg-camel-200"
+                        className="inline-flex items-center gap-1 rounded-full border border-camel-200 bg-camel-100 h-10 px-3 text-[13px] font-medium text-camel-700 transition hover:bg-camel-200"
                       >
                         <StickyNote size={13} /> {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                       </button>
