@@ -4,6 +4,6 @@ import ServicesManager from '@/components/ServicesManager'
 export const dynamic = 'force-dynamic'
 
 export default async function ServicesPage() {
-  await requireAdmin()
-  return <ServicesManager />
+  const session = await requireAdmin()
+  return <ServicesManager session={session} />
 }
