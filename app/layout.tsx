@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: 'Kaylee Admin — Quản lý đặt l
 export const viewport: Viewport = { colorScheme: 'light', themeColor: '#f8f2ec' }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi" className={`${notoSans.variable} ${notoSerif.variable} bg-camel-50`}><body className="antialiased">{children}</body></html>
+  return <html lang="vi" className={`${notoSans.variable} ${notoSerif.variable} bg-camel-50`}><body className="antialiased pb-20 md:pb-0">{children}</body></html>
 }

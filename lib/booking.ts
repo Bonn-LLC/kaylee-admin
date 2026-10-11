@@ -1,5 +1,3 @@
-export const TIME_SLOTS = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00'] as const
-
 export type BookingService = { vi: string; en: string; price: string; category: string }
 
 export function toDateString(date: Date) {
@@ -23,12 +21,18 @@ export function isValidTimeString(value: unknown): value is string {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 }
 
+// Chuẩn hoá về dạng 10 số bắt đầu bằng 0: bỏ dấu cách . - ( ) và đổi đầu +84/84 → 0
 export function normalizePhone(raw: unknown) {
-  return typeof raw === 'string' ? raw.replace(/[\s.\-()]/g, '') : ''
+  if (typeof raw !== 'string') return ''
+  let phone = raw.replace(/[\s.\-()]/g, '')
+  if (/^\+84/.test(phone)) phone = `0${phone.slice(3)}`
+  else if (/^84\d{9}$/.test(phone)) phone = `0${phone.slice(2)}`
+  return phone
 }
 
+// Số di động Việt Nam: 10 số, đầu 03/05/07/08/09 (VD 0912345678)
 export function isValidPhone(phone: string) {
-  return /^(\+84|84|0)\d{8,10}$/.test(phone)
+  return /^0(3|5|7|8|9)\d{8}$/.test(phone)
 }
 
 // '400.000' → 400000, '200.000 – 250.000' → 200000 (giá từ), '30.000/bộ' → 30000;
@@ -40,10 +44,10 @@ export function parsePriceVnd(price: string) {
   return match ? Number(match[1].replace(/[.,]/g, '')) : 0
 }
 
-// Hiển thị giá kèm ₫ sau từng mốc số: '400.000' → '400.000₫', '30.000/bộ' → '30.000₫/bộ',
-// '200.000 – 250.000' → '200.000₫ – 250.000₫'
+// Hiển thị giá kèm ₫, luôn nhóm đủ 3 chữ số: '400.000' → '400.000₫', '450000' → '450.000₫',
+// '30.000/bộ' → '30.000₫/bộ', '200.000 – 250.000' → '200.000₫ – 250.000₫', '400k' kiểu cũ → '400.000₫'
 export function formatPriceVnd(price: string) {
-  return price.replace(/(\d[\d.,]*\d|\d)/g, '$1₫')
+  return price.replace(/(\d[\d.,]*\d|\d)(?:\s*k\b)?/gi, (match) => `${parsePriceVnd(match.trim()).toLocaleString('vi-VN')}₫`)
 }
 
 export type ValidatedBooking = {
@@ -55,13 +59,15 @@ export type ValidatedBooking = {
   totalPrice: number
 }
 
-// Dùng chung cho API công khai (app client) và API admin; phone được phép rỗng (khách tại quầy)
+// Dùng chung cho API công khai (app client) và API admin; util chỉ kiểm format — việc bắt buộc SĐT do service quyết định
 export function validateBookingInput(body: any): { error: string } | { data: ValidatedBooking } {
   const name = typeof body?.name === 'string' ? body.name.trim() : ''
   if (name.length < 2 || name.length > 80) return { error: 'Vui lòng nhập họ và tên.' }
 
   const phone = normalizePhone(body?.phone)
-  if (phone && !isValidPhone(phone)) return { error: 'Số điện thoại không hợp lệ. Ví dụ: 0912345678.' }
+  if (phone && !isValidPhone(phone)) {
+    return { error: 'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam (VD: 0912345678).' }
+  }
 
   const date = body?.date
   if (!isValidDateString(date)) return { error: 'Ngày đặt lịch không hợp lệ.' }
@@ -69,7 +75,8 @@ export function validateBookingInput(body: any): { error: string } | { data: Val
   if (date < today) return { error: 'Không thể đặt lịch cho ngày đã qua. Vui lòng chọn ngày khác.' }
 
   const time = body?.time
-  if (!isValidTimeString(time) || !(TIME_SLOTS as readonly string[]).includes(time)) return { error: 'Khung giờ không hợp lệ. Vui lòng chọn lại trên lịch.' }
+  // Chỉ kiểm định dạng + quá khứ — slot hợp lệ theo lịch làm việc do server (assertSlotAvailable) quyết định
+  if (!isValidTimeString(time)) return { error: 'Khung giờ không hợp lệ. Vui lòng chọn lại trên lịch.' }
   if (date === today && time <= nowTimeString()) return { error: 'Khung giờ này đã qua. Vui lòng chọn khung giờ khác.' }
 
   const rawServices = Array.isArray(body?.services) ? body.services : []
