@@ -311,7 +311,7 @@ export default function AdminDashboard({ username }: { username: string }) {
           </section>
 
           <section className="rounded-2xl border border-camel-200 bg-camel-50 p-5">
-            <h2 className="font-serif text-xl text-camel-900">Dịch vụ được dùng nhiều nhất</h2>
+            <h2 className="text-balance font-serif text-xl text-camel-900">Dịch vụ được dùng nhiều nhất</h2>
             <p className="mt-1 text-xs text-camel-700">Toàn bộ lịch chưa hủy</p>
             <div className="mt-5 space-y-3.5">
               {(revenue?.topServices ?? []).length === 0 && <p className="text-sm text-camel-700">Chưa có dữ liệu.</p>}
@@ -559,7 +559,7 @@ export default function AdminDashboard({ username }: { username: string }) {
             <p className="mt-1 text-sm text-camel-700">
               {formatDate(cancelTarget.bookingDate)} · {cancelTarget.bookingTime} · {formatMoney(cancelTarget.totalPrice)}
             </p>
-            <p className="mt-5 text-sm font-semibold text-camel-900">Lý do hủy *</p>
+            <label htmlFor="cancel-reason" className="mt-5 block text-sm font-semibold text-camel-900">Lý do hủy *</label>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {CANCEL_REASONS.map((reason) => (
                 <button
@@ -575,6 +575,7 @@ export default function AdminDashboard({ username }: { username: string }) {
               ))}
             </div>
             <textarea
+              id="cancel-reason"
               value={cancelReason}
               onChange={(event) => setCancelReason(event.target.value)}
               rows={3}
