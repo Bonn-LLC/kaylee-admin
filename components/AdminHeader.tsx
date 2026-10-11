@@ -55,6 +55,7 @@ export default function AdminHeader({ onCreated }: { onCreated?: () => void }) {
           </button>
           <button
             onClick={logout}
+            aria-label="Đăng xuất"
             className="inline-flex items-center gap-2 rounded-full border border-camel-300 bg-camel-100 px-4 py-2.5 text-sm font-medium text-camel-800 transition hover:bg-camel-200"
           >
             <LogOut size={15} />

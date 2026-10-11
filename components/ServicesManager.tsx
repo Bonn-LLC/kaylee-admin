@@ -141,7 +141,7 @@ export default function ServicesManager() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-3xl text-camel-900">Quản lý dịch vụ</h1>
-            <p className="mt-1 text-sm text-camel-600">Các mục và dịch vụ tại đây sẽ hiển thị trên bảng giá của website khách.</p>
+            <p className="mt-1 text-sm text-camel-700">Các mục và dịch vụ tại đây sẽ hiển thị trên bảng giá của website khách.</p>
           </div>
           <button
             onClick={() => setShowAddCategory((v) => !v)}
@@ -186,8 +186,8 @@ export default function ServicesManager() {
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-camel-200 pb-3">
                   {renamingId === category.id ? (
                     <div className="grid w-full gap-2 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
-                      <input value={renameDraft.name} onChange={(e) => setRenameDraft((d) => ({ ...d, name: e.target.value }))} placeholder="Tên mục" className={inputClass} />
-                      <input value={renameDraft.nameEn} onChange={(e) => setRenameDraft((d) => ({ ...d, nameEn: e.target.value }))} placeholder="Tên tiếng Anh" className={inputClass} />
+                      <input value={renameDraft.name} onChange={(e) => setRenameDraft((d) => ({ ...d, name: e.target.value }))} aria-label="Tên mục" placeholder="Tên mục" className={inputClass} />
+                      <input value={renameDraft.nameEn} onChange={(e) => setRenameDraft((d) => ({ ...d, nameEn: e.target.value }))} aria-label="Tên tiếng Anh" placeholder="Tên tiếng Anh" className={inputClass} />
                       <div className="flex gap-2">
                         <button onClick={() => saveRename(category)} disabled={busy} className="rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50">
                           Lưu
@@ -201,7 +201,7 @@ export default function ServicesManager() {
                     <>
                       <div>
                         <h2 className="font-serif text-2xl text-camel-900">{category.name}</h2>
-                        <p className="mt-0.5 text-xs text-camel-500">
+                        <p className="mt-0.5 text-xs text-camel-700">
                           {category.services.length} dịch vụ{category.nameEn ? ` · ${category.nameEn}` : ''}
                         </p>
                       </div>
@@ -233,10 +233,10 @@ export default function ServicesManager() {
                       <div key={service.id} className="rounded-xl border border-camel-200 bg-camel-100/40 p-3">
                         {editing ? (
                           <div className="grid gap-2 md:grid-cols-[1.5fr_1fr_0.8fr_1.2fr_auto] md:items-end">
-                            <input value={drafts[service.id].name} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], name: e.target.value } }))} placeholder="Tên dịch vụ" className={inputClass} />
-                            <input value={drafts[service.id].nameEn} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], nameEn: e.target.value } }))} placeholder="Tên tiếng Anh" className={inputClass} />
-                            <input value={drafts[service.id].price} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], price: formatPriceTyping(e.target.value) } }))} placeholder="Giá: 400.000" className={inputClass} />
-                            <input value={drafts[service.id].image} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], image: e.target.value } }))} placeholder="Link ảnh (tùy chọn)" className={inputClass} />
+                            <input value={drafts[service.id].name} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], name: e.target.value } }))} aria-label="Tên dịch vụ" placeholder="Tên dịch vụ" className={inputClass} />
+                            <input value={drafts[service.id].nameEn} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], nameEn: e.target.value } }))} aria-label="Tên tiếng Anh" placeholder="Tên tiếng Anh" className={inputClass} />
+                            <input value={drafts[service.id].price} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], price: formatPriceTyping(e.target.value) } }))} aria-label="Giá dịch vụ" placeholder="Giá: 400.000" className={inputClass} />
+                            <input value={drafts[service.id].image} onChange={(e) => setDrafts((d) => ({ ...d, [service.id]: { ...d[service.id], image: e.target.value } }))} aria-label="Link ảnh (tùy chọn)" placeholder="Link ảnh (tùy chọn)" className={inputClass} />
                             <div className="flex gap-2">
                               <button onClick={() => saveService(service.id, category.id)} disabled={busy} className="rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50">
                                 Lưu
@@ -255,7 +255,7 @@ export default function ServicesManager() {
                               </button>
                             </div>
                             {parsePriceVnd(drafts[service.id].price) > 0 && (
-                              <p className="text-[11px] text-camel-500 md:col-span-5">Tính tiền: {parsePriceVnd(drafts[service.id].price).toLocaleString('vi-VN')}₫</p>
+                              <p className="text-[11px] text-camel-700 md:col-span-5">Tính tiền: {parsePriceVnd(drafts[service.id].price).toLocaleString('vi-VN')}₫</p>
                             )}
                           </div>
                         ) : (
@@ -265,7 +265,7 @@ export default function ServicesManager() {
                                 {service.name}
                                 {service.image && <ImageIcon size={12} className="ml-1.5 inline text-camel-400" />}
                               </p>
-                              <p className="text-xs text-camel-500">{formatPriceVnd(service.price)}{service.nameEn ? ` · ${service.nameEn}` : ''}</p>
+                              <p className="text-xs text-camel-700">{formatPriceVnd(service.price)}{service.nameEn ? ` · ${service.nameEn}` : ''}</p>
                             </div>
                             <div className="flex gap-2">
                               <button
@@ -292,32 +292,32 @@ export default function ServicesManager() {
                   <input
                     value={newService[category.id]?.name ?? ''}
                     onChange={(e) => setNewService((s) => ({ ...s, [category.id]: { name: e.target.value, nameEn: s[category.id]?.nameEn ?? '', price: s[category.id]?.price ?? '', image: s[category.id]?.image ?? '' } }))}
-                    placeholder="Tên dịch vụ mới *"
+                    aria-label="Tên dịch vụ mới" placeholder="Tên dịch vụ mới *"
                     className={inputClass}
                   />
                   <input
                     value={newService[category.id]?.nameEn ?? ''}
                     onChange={(e) => setNewService((s) => ({ ...s, [category.id]: { name: s[category.id]?.name ?? '', nameEn: e.target.value, price: s[category.id]?.price ?? '', image: s[category.id]?.image ?? '' } }))}
-                    placeholder="Tên tiếng Anh"
+                    aria-label="Tên tiếng Anh" placeholder="Tên tiếng Anh"
                     className={inputClass}
                   />
                   <input
                     value={newService[category.id]?.price ?? ''}
                     onChange={(e) => setNewService((s) => ({ ...s, [category.id]: { name: s[category.id]?.name ?? '', nameEn: s[category.id]?.nameEn ?? '', price: formatPriceTyping(e.target.value), image: s[category.id]?.image ?? '' } }))}
-                    placeholder="Giá: 400.000 *"
+                    aria-label="Giá dịch vụ" placeholder="Giá: 400.000 *"
                     className={inputClass}
                   />
                   <input
                     value={newService[category.id]?.image ?? ''}
                     onChange={(e) => setNewService((s) => ({ ...s, [category.id]: { name: s[category.id]?.name ?? '', nameEn: s[category.id]?.nameEn ?? '', price: s[category.id]?.price ?? '', image: e.target.value } }))}
-                    placeholder="Link ảnh (tùy chọn)"
+                    aria-label="Link ảnh (tùy chọn)" placeholder="Link ảnh (tùy chọn)"
                     className={inputClass}
                   />
                   <button onClick={() => addService(category.id)} disabled={busy} className="rounded-full bg-camel-800 px-4 py-2.5 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50">
                     Thêm dịch vụ
                   </button>
                   {parsePriceVnd(newService[category.id]?.price ?? '') > 0 && (
-                    <p className="text-[11px] text-camel-500 md:col-span-5">Tính tiền: {parsePriceVnd(newService[category.id]?.price ?? '').toLocaleString('vi-VN')}₫</p>
+                    <p className="text-[11px] text-camel-700 md:col-span-5">Tính tiền: {parsePriceVnd(newService[category.id]?.price ?? '').toLocaleString('vi-VN')}₫</p>
                   )}
                 </div>
               </section>
