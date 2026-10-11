@@ -141,7 +141,7 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
         <div className="flex items-center justify-between border-b border-camel-200 px-7 py-5">
           <div>
             <h2 className="font-serif text-2xl text-camel-900">Thêm lịch tại quầy</h2>
-            <p className="mt-0.5 text-xs text-camel-600">Dành cho khách đến trực tiếp — lịch sẽ ở trạng thái “Đã xác nhận”.</p>
+            <p className="mt-0.5 text-xs text-camel-700">Dành cho khách đến trực tiếp — lịch sẽ ở trạng thái “Đã xác nhận”.</p>
           </div>
           <button onClick={onClose} aria-label="Đóng" className="rounded-full border border-camel-200 bg-camel-100 p-2.5 text-camel-700 transition hover:bg-camel-200">
             <X size={16} />
@@ -172,8 +172,9 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-camel-900">Ngày *</p>
+            <label htmlFor="add-booking-date" className="text-sm font-semibold text-camel-900">Ngày *</label>
             <input
+              id="add-booking-date"
               type="date"
               value={date}
               min={today}
@@ -215,10 +216,10 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold text-camel-900">Dịch vụ *</p>
-              <span className="text-xs font-semibold text-camel-600">{selected.length} đã chọn</span>
+              <span className="text-xs font-semibold text-camel-700">{selected.length} đã chọn</span>
             </div>
             {catalogLoading ? (
-              <p className="mt-3 text-sm text-camel-500">Đang tải dịch vụ...</p>
+              <p className="mt-3 text-sm text-camel-700">Đang tải dịch vụ...</p>
             ) : (
               <>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -240,6 +241,7 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
+                    aria-label="Tìm dịch vụ trong nhóm"
                     placeholder="Tìm dịch vụ trong nhóm..."
                     className="w-full rounded-xl border border-camel-200 bg-camel-50 py-2.5 pl-10 pr-4 text-sm outline-none ring-camel-400 focus:ring-2"
                   />
@@ -264,7 +266,7 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
                       </button>
                     )
                   })}
-                  {visibleServices.length === 0 && <p className="col-span-full py-4 text-center text-sm text-camel-500">Không tìm thấy dịch vụ nào.</p>}
+                  {visibleServices.length === 0 && <p className="col-span-full py-4 text-center text-sm text-camel-700">Không tìm thấy dịch vụ nào.</p>}
                 </div>
                 {selected.length > 0 && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-camel-200 pt-3">

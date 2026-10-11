@@ -243,25 +243,25 @@ export default function AdminDashboard({ username }: { username: string }) {
       <AdminHeader onCreated={load} />
 
       <main className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-10">
-        <p className="hidden text-xs text-camel-500 md:block">Xin chào, {username}</p>
+        <p className="hidden text-xs text-camel-700 md:block">Xin chào, {username}</p>
 
         <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {overviewCards.map((card) => (
             <div key={card.label} className="rounded-2xl border border-camel-200 bg-camel-100/50 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-camel-600">{card.label}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-camel-700">{card.label}</p>
               <p className="mt-2 font-serif text-2xl text-camel-900">{card.value}</p>
             </div>
           ))}
         </div>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.65fr_1fr]">
-          <section className="rounded-2xl border border-camel-200 bg-camel-50 p-5">
+          <section className="min-w-0 overflow-x-hidden rounded-2xl border border-camel-200 bg-camel-50 p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="inline-flex items-center gap-2 font-serif text-xl text-camel-900">
                   <Wallet size={17} className="text-camel-600" /> Doanh thu theo ngày
                 </h2>
-                <p className="mt-1 text-xs text-camel-600">Tổng tiền lịch đã hoàn thành trong tháng · {formatMoney(revenue?.monthRevenue ?? 0)}</p>
+                <p className="mt-1 text-xs text-camel-700">Tổng tiền lịch đã hoàn thành trong tháng · {formatMoney(revenue?.monthRevenue ?? 0)}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 <button onClick={() => setMonth((m) => shiftMonth(m, -1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100" aria-label="Tháng trước">‹</button>
@@ -275,7 +275,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                 const isToday = day.date === today
                 return (
                   <div key={day.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${formatDate(day.date)}: ${formatMoney(day.revenue)} (${day.count} lịch)`}>
-                    {day.revenue > 0 && <span className="text-[9px] font-semibold text-camel-700">{formatShort(day.revenue)}</span>}
+                    {day.revenue > 0 && <span className="hidden max-w-full truncate text-[9px] font-semibold text-camel-700 sm:block">{formatShort(day.revenue)}</span>}
                     <div
                       className={`w-full rounded-t-md transition-all ${isToday ? 'bg-camel-500' : day.revenue > 0 ? 'bg-camel-800' : 'bg-camel-200'}`}
                       style={{ height: `${height}%` }}
@@ -295,14 +295,14 @@ export default function AdminDashboard({ username }: { username: string }) {
 
           <section className="rounded-2xl border border-camel-200 bg-camel-50 p-5">
             <h2 className="font-serif text-xl text-camel-900">Dịch vụ được dùng nhiều nhất</h2>
-            <p className="mt-1 text-xs text-camel-600">Toàn bộ lịch chưa hủy</p>
+            <p className="mt-1 text-xs text-camel-700">Toàn bộ lịch chưa hủy</p>
             <div className="mt-5 space-y-3.5">
-              {(revenue?.topServices ?? []).length === 0 && <p className="text-sm text-camel-500">Chưa có dữ liệu.</p>}
+              {(revenue?.topServices ?? []).length === 0 && <p className="text-sm text-camel-700">Chưa có dữ liệu.</p>}
               {(revenue?.topServices ?? []).map((service, index) => (
                 <div key={service.name}>
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate text-camel-800">
-                      <span className="mr-1.5 font-serif font-bold text-camel-500">{index + 1}.</span>
+                      <span className="mr-1.5 font-serif font-bold text-camel-700">{index + 1}.</span>
                       {service.name}
                     </span>
                     <span className="shrink-0 font-semibold text-camel-700">{service.count} lần</span>
@@ -322,6 +322,7 @@ export default function AdminDashboard({ username }: { username: string }) {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              aria-label="Tìm theo tên hoặc số điện thoại"
               placeholder="Tìm theo tên hoặc SĐT..."
               className="w-full rounded-xl border border-camel-200 bg-camel-50 py-3 pl-11 pr-4 text-sm outline-none ring-camel-400 focus:ring-2"
             />
@@ -362,6 +363,7 @@ export default function AdminDashboard({ username }: { username: string }) {
           <div className="flex items-center gap-2">
             <input
               type="date"
+              aria-label="Lọc theo ngày"
               value={date}
               onChange={(event) => setDate(event.target.value)}
               className="rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2"
@@ -385,7 +387,7 @@ export default function AdminDashboard({ username }: { username: string }) {
           ) : bookings.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-camel-300 bg-camel-100/30 p-14 text-center">
               <p className="font-serif text-2xl text-camel-800">Chưa có lịch đặt nào</p>
-              <p className="mt-2 text-sm text-camel-600">Lịch khách đặt từ website hoặc lịch bạn thêm tại đây sẽ hiện ở danh sách này.</p>
+              <p className="mt-2 text-sm text-camel-700">Lịch khách đặt từ website hoặc lịch bạn thêm tại đây sẽ hiện ở danh sách này.</p>
             </div>
           ) : (
             bookings.map((booking) => {
@@ -407,19 +409,19 @@ export default function AdminDashboard({ username }: { username: string }) {
                           <Phone size={13} /> {booking.phone}
                         </a>
                       ) : (
-                        <p className="mt-1.5 text-sm text-camel-400">Không có SĐT</p>
+                        <p className="mt-1.5 text-sm text-camel-700">Không có SĐT</p>
                       )}
-                      <p className="mt-1.5 text-xs text-camel-500">Tạo lúc {formatCreatedAt(booking.createdAt)}</p>
+                      <p className="mt-1.5 text-xs text-camel-700">Tạo lúc {formatCreatedAt(booking.createdAt)}</p>
                     </div>
 
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-camel-900">
                         {services[0]?.vi ?? '—'}
-                        {services.length > 1 && <span className="font-normal text-camel-600"> +{services.length - 1} dịch vụ khác</span>}
+                        {services.length > 1 && <span className="font-normal text-camel-700"> +{services.length - 1} dịch vụ khác</span>}
                       </p>
                       <p className="mt-1 text-sm text-camel-700">
                         <span className="font-semibold">{formatMoney(booking.totalPrice)}</span>
-                        <span className="text-xs text-camel-500"> (tạm tính)</span>
+                        <span className="text-xs text-camel-700"> (tạm tính)</span>
                       </p>
                     </div>
 
@@ -496,7 +498,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                           </p>
                         )}
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">Dịch vụ đã chọn</p>
+                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-700">Dịch vụ đã chọn</p>
                           <div className="mt-2 space-y-1.5">
                             {services.map((service, index) => (
                               <div key={index} className="flex items-center justify-between gap-3 text-sm">
@@ -507,7 +509,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                           </div>
                         </div>
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">Ghi chú nội bộ</p>
+                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-700">Ghi chú nội bộ</p>
                           <textarea
                             value={noteDrafts[booking.id] ?? ''}
                             onChange={(event) => setNoteDrafts((drafts) => ({ ...drafts, [booking.id]: event.target.value }))}
@@ -537,7 +539,7 @@ export default function AdminDashboard({ username }: { username: string }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-camel-900/40 p-4 backdrop-blur-sm" onClick={() => setCancelTarget(null)}>
           <div className="w-full max-w-md rounded-[2rem] bg-camel-50 p-7 shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <h2 className="font-serif text-2xl text-camel-900">Hủy lịch của {cancelTarget.customerName}?</h2>
-            <p className="mt-1 text-sm text-camel-600">
+            <p className="mt-1 text-sm text-camel-700">
               {formatDate(cancelTarget.bookingDate)} · {cancelTarget.bookingTime} · {formatMoney(cancelTarget.totalPrice)}
             </p>
             <p className="mt-5 text-sm font-semibold text-camel-900">Lý do hủy *</p>
