@@ -255,6 +255,7 @@ export default function AdminDashboard({ username }: { username: string }) {
       <AdminHeader onCreated={load} />
 
       <main className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-10">
+        <h1 className="sr-only">Tổng quan</h1>
         <p className="hidden text-xs text-camel-700 md:block">Xin chào, {username}</p>
 
         <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
@@ -276,9 +277,9 @@ export default function AdminDashboard({ username }: { username: string }) {
                 <p className="mt-1 text-xs text-camel-700">Tổng tiền lịch đã hoàn thành trong tháng · {formatMoney(revenue?.monthRevenue ?? 0)}</p>
               </div>
               <div className="flex items-center gap-1.5">
-                <button onClick={() => setMonth((m) => shiftMonth(m, -1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100" aria-label="Tháng trước">‹</button>
+                <button onClick={() => setMonth((m) => shiftMonth(m, -1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 outline-none transition hover:bg-camel-100 focus-visible:ring-2 focus-visible:ring-camel-400" aria-label="Tháng trước">‹</button>
                 <span className="min-w-32 text-center text-xs font-bold uppercase tracking-wide text-camel-700">{monthLabel(month)}</span>
-                <button onClick={() => setMonth((m) => shiftMonth(m, 1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100" aria-label="Tháng sau">›</button>
+                <button onClick={() => setMonth((m) => shiftMonth(m, 1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 outline-none transition hover:bg-camel-100 focus-visible:ring-2 focus-visible:ring-camel-400" aria-label="Tháng sau">›</button>
               </div>
             </div>
             <div className="mt-5 flex h-44 items-end gap-[3px]">
@@ -347,7 +348,7 @@ export default function AdminDashboard({ username }: { username: string }) {
             <button
               type="button"
               onClick={() => setStatusOpen((v) => !v)}
-              className="inline-flex items-center gap-2.5 rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm text-camel-800 outline-none transition hover:bg-camel-100"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm text-camel-800 outline-none transition hover:bg-camel-100 focus-visible:ring-2 focus-visible:ring-camel-400"
             >
               <span className={`h-2 w-2 rounded-full ${currentStatus.dot}`} />
               {currentStatus.label}
@@ -382,7 +383,7 @@ export default function AdminDashboard({ username }: { username: string }) {
               aria-label="Lọc theo ngày"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2"
+              className="rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2 focus-visible:ring-2 focus-visible:ring-camel-400"
             />
             {date && (
               <button
@@ -460,7 +461,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                         <button
                           onClick={() => patch(booking.id, { status: 'CONFIRMED' })}
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-camel-800 h-10 px-3.5 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-camel-800 h-10 px-3.5 text-[13px] font-medium text-camel-50 outline-none transition hover:bg-camel-700 focus-visible:ring-2 focus-visible:ring-camel-400 disabled:opacity-50"
                         >
                           <Check size={13} /> Xác nhận
                         </button>
@@ -470,7 +471,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                           <button
                             onClick={() => patch(booking.id, { status: 'COMPLETED' })}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 h-10 px-3.5 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 h-10 px-3.5 text-[13px] font-medium text-camel-800 outline-none transition hover:bg-camel-200 focus-visible:ring-2 focus-visible:ring-camel-400 disabled:opacity-50"
                           >
                             <CheckCheck size={13} /> Hoàn thành
                           </button>
@@ -480,7 +481,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                               setCancelReason('')
                             }}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 h-10 px-3.5 text-[13px] font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 h-10 px-3.5 text-[13px] font-medium text-red-700 outline-none transition hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-camel-400 disabled:opacity-50"
                           >
                             <Ban size={13} /> Hủy
                           </button>
@@ -490,7 +491,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                         <button
                           onClick={() => share(booking)}
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 h-10 px-3.5 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 bg-camel-100 h-10 px-3.5 text-[13px] font-medium text-camel-800 outline-none transition hover:bg-camel-200 focus-visible:ring-2 focus-visible:ring-camel-400 disabled:opacity-50"
                         >
                           <Share2 size={13} /> {copiedId === booking.id ? 'Đã copy ✓' : 'Chia sẻ'}
                         </button>
@@ -498,7 +499,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                       <button
                         onClick={() => toggleExpand(booking)}
                         title="Ghi chú & chi tiết"
-                        className="inline-flex items-center gap-1 rounded-full border border-camel-200 bg-camel-100 h-10 px-3 text-[13px] font-medium text-camel-700 transition hover:bg-camel-200"
+                        className="inline-flex items-center gap-1 rounded-full border border-camel-200 bg-camel-100 h-10 px-3 text-[13px] font-medium text-camel-700 outline-none transition hover:bg-camel-200 focus-visible:ring-2 focus-visible:ring-camel-400"
                       >
                         <StickyNote size={13} /> {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                       </button>
@@ -536,7 +537,7 @@ export default function AdminDashboard({ username }: { username: string }) {
                           <button
                             onClick={() => patch(booking.id, { note: noteDrafts[booking.id] ?? '' })}
                             disabled={busy}
-                            className="mt-2 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50"
+                            className="mt-2 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 outline-none transition hover:bg-camel-700 focus-visible:ring-2 focus-visible:ring-camel-400 disabled:opacity-50"
                           >
                             Lưu ghi chú
                           </button>
