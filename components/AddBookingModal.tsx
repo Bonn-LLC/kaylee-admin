@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Clock3, Search, X } from 'lucide-react'
 import { formatPriceVnd, nowTimeString, parsePriceVnd, todayDateString } from '@/lib/booking'
 
@@ -41,6 +41,18 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
     return () => {
       alive = false
     }
+  }, [])
+
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    panelRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const flat: FlatService[] = useMemo(
@@ -135,7 +147,12 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-camel-900/40 p-4 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="flex h-[80vh] w-full max-w-3xl flex-col rounded-[2rem] bg-camel-50 shadow-2xl"
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Thêm lịch tại quầy"
+        className="flex h-[80vh] w-full max-w-3xl flex-col rounded-[2rem] bg-camel-50 shadow-2xl outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-camel-200 px-7 py-5">
@@ -187,7 +204,7 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
             <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-camel-900">
               <Clock3 size={15} className="text-camel-500" /> Giờ *
             </p>
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00'] as const).map((slot) => {
                 const free = isFree(slot)
                 const active = time === slot
@@ -246,7 +263,7 @@ export default function AddBookingModal({ onClose, onCreated }: { onClose: () =>
                     className="w-full rounded-xl border border-camel-200 bg-camel-50 py-2.5 pl-10 pr-4 text-sm outline-none ring-camel-400 focus:ring-2"
                   />
                 </div>
-                <div className="mt-3 grid h-72 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {visibleServices.map(({ service, flatIndex }) => {
                     const active = selected.includes(flatIndex)
                     return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Ban, CalendarDays, Check, CheckCheck, ChevronDown, ChevronUp, Clock3, Phone, Search, Share2, StickyNote, Wallet } from 'lucide-react'
 import AdminHeader from '@/components/AdminHeader'
@@ -202,6 +202,18 @@ export default function AdminDashboard({ username }: { username: string }) {
       }
     }
   }
+
+  const cancelDialogRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!cancelTarget) return
+    cancelDialogRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCancelTarget(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [cancelTarget])
 
   const confirmCancel = async () => {
     if (!cancelTarget || cancelReason.trim().length === 0) return
@@ -541,7 +553,7 @@ export default function AdminDashboard({ username }: { username: string }) {
 
       {cancelTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-camel-900/40 p-4 backdrop-blur-sm" onClick={() => setCancelTarget(null)}>
-          <div className="w-full max-w-md rounded-[2rem] bg-camel-50 p-7 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <div ref={cancelDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Hủy lịch" className="w-full max-w-md rounded-[2rem] bg-camel-50 p-7 shadow-2xl outline-none" onClick={(event) => event.stopPropagation()}>
             <h2 className="font-serif text-2xl text-camel-900">Hủy lịch của {cancelTarget.customerName}?</h2>
             <p className="mt-1 text-sm text-camel-700">
               {formatDate(cancelTarget.bookingDate)} · {cancelTarget.bookingTime} · {formatMoney(cancelTarget.totalPrice)}
