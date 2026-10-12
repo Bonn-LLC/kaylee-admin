@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Ban, CalendarDays, Check, CheckCheck, Clock3, Phone, Wallet } from 'lucide-react'
+import { Ban, CalendarDays, Check, CheckCheck, Clock3, Pencil, Phone, Wallet } from 'lucide-react'
 import AdminHeader from '@/components/AdminHeader'
 import Toaster from '@/components/Toaster'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import EditServicesModal from '@/components/EditServicesModal'
 import { formatDate, formatMoney, monthLabel, shiftMonth, STATUS_LABEL, STATUS_STYLE } from '@/lib/status'
 import { toast } from '@/lib/toast'
 import type { Session } from '@/lib/auth'
@@ -36,7 +37,7 @@ const MY_STATUS_OPTIONS = [
 ]
 
 const selectClass =
-  'rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm text-camel-800 outline-none ring-camel-400 focus:ring-2'
+  'rounded-lg sm:rounded-xl border border-camel-200 bg-camel-50 px-2.5 py-2 text-xs text-camel-800 outline-none ring-camel-400 focus:ring-2 sm:px-3 sm:py-2.5 sm:text-sm'
 
 export default function StaffDashboard({ session }: { session: Session }) {
   const router = useRouter()
@@ -64,6 +65,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
   const [loadError, setLoadError] = useState('')
   const [busyId, setBusyId] = useState<number | null>(null)
   const [completeTarget, setCompleteTarget] = useState<Booking | null>(null)
+  const [editTarget, setEditTarget] = useState<Booking | null>(null)
 
   // Fetch helper: 401 → về trang login
   const getJson = useCallback(
@@ -229,7 +231,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
               <button
                 onClick={() => claim(booking)}
                 disabled={busy}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 md:flex-none"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:flex-none"
               >
                 <Check size={13} /> Nhận lịch
               </button>
@@ -238,16 +240,26 @@ export default function StaffDashboard({ session }: { session: Session }) {
               <button
                 onClick={() => setCompleteTarget(booking)}
                 disabled={busy}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 md:flex-none"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:flex-none"
               >
                 <CheckCheck size={13} /> Hoàn thành
+              </button>
+            )}
+            {isMine && booking.status === 'CONFIRMED' && (
+              <button
+                onClick={() => setEditTarget(booking)}
+                disabled={busy}
+                title="Đổi dịch vụ cho khách — tổng tiền tính lại theo giá mới"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-camel-200 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-700 transition hover:bg-camel-200 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:flex-none"
+              >
+                <Pencil size={13} /> Sửa dịch vụ
               </button>
             )}
             {isMine && (booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
               <button
                 onClick={() => release(booking)}
                 disabled={busy}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-[13px] font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50 md:flex-none"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:flex-none"
               >
                 <Ban size={13} /> Trả lịch
               </button>
@@ -357,7 +369,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
                 <button
                   onClick={() => setAvailablePage((current) => Math.max(1, current - 1))}
                   disabled={availablePage <= 1}
-                  className="min-h-11 rounded-full border border-camel-300 bg-camel-100 px-4 py-2 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                  className="min-h-9 rounded-full border border-camel-300 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px]"
                 >
                   Trước
                 </button>
@@ -365,7 +377,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
                 <button
                   onClick={() => setAvailablePage((current) => Math.min(availableTotalPages, current + 1))}
                   disabled={availablePage >= availableTotalPages}
-                  className="min-h-11 rounded-full border border-camel-300 bg-camel-100 px-4 py-2 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                  className="min-h-9 rounded-full border border-camel-300 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px]"
                 >
                   Sau
                 </button>
@@ -401,7 +413,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
                   setMineStatus(event.target.value)
                   setMinePage(1)
                 }}
-                className={`${selectClass} min-h-11 flex-1 sm:flex-none`}
+                className={`${selectClass} min-h-9 flex-1 sm:min-h-10 sm:flex-none`}
                 aria-label="Lọc theo trạng thái"
               >
                 {MY_STATUS_OPTIONS.map((option) => (
@@ -415,7 +427,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
                   setMineDate(event.target.value)
                   setMinePage(1)
                 }}
-                className={`${selectClass} min-h-11 flex-1 sm:flex-none`}
+                className={`${selectClass} min-h-9 min-w-0 flex-1 sm:min-h-10 sm:flex-none`}
                 aria-label="Lọc theo ngày"
               />
               {(mineStatus !== 'upcoming' || mineDate) && (
@@ -425,7 +437,7 @@ export default function StaffDashboard({ session }: { session: Session }) {
                     setMineDate('')
                     setMinePage(1)
                   }}
-                  className="min-h-11 rounded-full border border-camel-300 bg-camel-100 px-4 py-2 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200"
+                  className="min-h-9 rounded-full border border-camel-300 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-800 transition hover:bg-camel-200 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px]"
                 >
                   Xóa lọc
                 </button>
@@ -457,14 +469,14 @@ export default function StaffDashboard({ session }: { session: Session }) {
                 <button
                   onClick={() => setMinePage((current) => Math.max(1, current - 1))}
                   disabled={minePage <= 1}
-                  className="min-h-11 rounded-full border border-camel-300 bg-camel-100 px-4 py-2 text-[13px] font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50"
+                  className="min-h-9 rounded-full border border-camel-300 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px]"
                 >
                   Trước
                 </button>
                 <button
                   onClick={() => setMinePage((current) => Math.min(mineTotalPages, current + 1))}
                   disabled={minePage >= mineTotalPages}
-                  className="min-h-11 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50"
+                  className="min-h-9 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px]"
                 >
                   Sau
                 </button>
@@ -484,6 +496,18 @@ export default function StaffDashboard({ session }: { session: Session }) {
           onConfirm={async () => {
             await complete(completeTarget)
             setCompleteTarget(null)
+          }}
+        />
+      )}
+
+      {editTarget && (
+        <EditServicesModal
+          booking={editTarget}
+          busy={busyId === editTarget.id}
+          onClose={() => setEditTarget(null)}
+          onSaved={() => {
+            setEditTarget(null)
+            loadMine()
           }}
         />
       )}

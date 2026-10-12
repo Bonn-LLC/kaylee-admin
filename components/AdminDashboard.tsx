@@ -8,6 +8,7 @@ import {
   CheckCheck,
   ChevronDown,
   ChevronUp,
+  Pencil,
   Phone,
   Search,
   Share2,
@@ -19,7 +20,9 @@ import {
 import AdminHeader from "@/components/AdminHeader";
 import Toaster from "@/components/Toaster";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import EditServicesModal from "@/components/EditServicesModal";
 import CancelBookingModal from "@/components/CancelBookingModal";
+import { RevenueChartD3 } from "@/components/RevenueChartD3";
 import { shareBooking } from "@/lib/share";
 import { toast } from "@/lib/toast";
 import { formatPriceVnd } from "@/lib/booking";
@@ -96,6 +99,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
   const [statusOpen, setStatusOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [completeTarget, setCompleteTarget] = useState<Booking | null>(null);
+  const [editTarget, setEditTarget] = useState<Booking | null>(null);
   const [staff, setStaff] = useState<StaffMember[]>([]);
 
   useEffect(() => {
@@ -325,92 +329,15 @@ export default function AdminDashboard({ session }: { session: Session }) {
                 </button>
               </div>
             </div>
-            {/* Biểu đồ + Trục Y bên phải */}
-            <div className="mt-5 flex gap-3">
-              {/* Vùng các cột biểu đồ */}
-              <div className="relative min-w-0 flex-1">
-                {/* Đường kẻ mờ ngang tương ứng các mốc Y */}
-                <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
-                  <div className="border-b border-dashed border-camel-200" />
-                  <div className="border-b border-dashed border-camel-200" />
-                  <div className="border-b border-dashed border-camel-200" />
-                  <div className="border-b border-dashed border-camel-200" />
-                  <div className="border-b border-camel-200" />
-                </div>
-
-                <div className="relative flex h-44 items-end gap-[3px]">
-                  {(revenue?.perDay ?? []).map((day) => {
-                    const height =
-                      day.revenue > 0
-                        ? Math.max(
-                            6,
-                            Math.round((day.revenue / maxDayRevenue) * 100),
-                          )
-                        : 3;
-                    const isToday = day.date === today;
-                    return (
-                      <div
-                        key={day.date}
-                        className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end hover:z-50"
-                      >
-                        {/* Cột dữ liệu (chứa tooltip neo ở đỉnh cột) */}
-                        <div
-                          className={`relative w-full rounded-t-sm transition-all duration-150 group-hover:opacity-100 ${
-                            isToday
-                              ? "bg-camel-500"
-                              : day.revenue > 0
-                                ? "bg-camel-800"
-                                : "bg-camel-200"
-                          }`}
-                          style={{ height: `${height}%` }}
-                        >
-                          {/* Tooltip hiển thị neo ngay trên đỉnh của cột */}
-                          <div className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-50 hidden -translate-x-1/2 flex-col items-center whitespace-nowrap rounded-lg bg-camel-950 px-2.5 py-1.5 text-center text-xs text-camel-50 shadow-2xl group-hover:flex">
-                            <span className="font-semibold text-amber-300">
-                              {formatMoney(day.revenue)}
-                            </span>
-                            <span className="text-[10px] text-camel-300">
-                              {formatDate(day.date)} · {day.count} lịch
-                            </span>
-                            <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-camel-950" />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Hàng ngày (trục X) */}
-                <div className="mt-2 flex gap-[3px]">
-                  {(revenue?.perDay ?? []).map((day) => (
-                    <span
-                      key={day.date}
-                      className={`min-w-0 flex-1 text-center text-[8px] ${
-                        day.date === today
-                          ? "font-bold text-camel-800"
-                          : "text-camel-500"
-                      }`}
-                    >
-                      {Number(day.date.slice(-2))}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Trục Y bên phải hiển thị các mốc tiền */}
-              <div className="flex w-11 shrink-0 flex-col justify-between pb-6 text-right font-mono text-[10px] text-camel-500">
-                <span>{formatCompactMoney(maxDayRevenue)}</span>
-                <span>
-                  {formatCompactMoney(Math.round(maxDayRevenue * 0.75))}
-                </span>
-                <span>
-                  {formatCompactMoney(Math.round(maxDayRevenue * 0.5))}
-                </span>
-                <span>
-                  {formatCompactMoney(Math.round(maxDayRevenue * 0.25))}
-                </span>
-                <span>0</span>
-              </div>
+            {/* Biểu đồ D3 */}
+            <div className="mt-5">
+              <RevenueChartD3
+                data={revenue?.perDay ?? []}
+                today={today}
+                formatMoney={formatMoney}
+                formatCompactMoney={formatCompactMoney}
+                formatDate={formatDate}
+              />
             </div>
           </section>
 
@@ -450,24 +377,24 @@ export default function AdminDashboard({ session }: { session: Session }) {
           </section>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
           <div className="relative sm:w-72">
             <Search
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-camel-500"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-camel-500"
             />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Tìm theo tên hoặc SĐT..."
-              className="w-full rounded-xl border border-camel-200 bg-camel-50 py-3 pl-11 pr-4 text-sm outline-none ring-camel-400 focus:ring-2"
+              className="w-full rounded-lg sm:rounded-xl border border-camel-200 bg-camel-50 py-2 pl-10 pr-3 text-xs outline-none ring-camel-400 focus:ring-2 sm:py-2.5 sm:pl-11 sm:pr-4 sm:text-sm"
             />
           </div>
           <div className="relative">
             <button
               type="button"
               onClick={() => setStatusOpen((v) => !v)}
-              className="inline-flex items-center gap-2.5 rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm text-camel-800 outline-none transition hover:bg-camel-100"
+              className="inline-flex items-center gap-2 rounded-lg sm:rounded-xl border border-camel-200 bg-camel-50 px-3 py-2 text-xs text-camel-800 outline-none transition hover:bg-camel-100 sm:gap-2.5 sm:px-4 sm:py-2.5 sm:text-sm"
             >
               <span className={`h-2 w-2 rounded-full ${currentStatus.dot}`} />
               {currentStatus.label}
@@ -515,12 +442,12 @@ export default function AdminDashboard({ session }: { session: Session }) {
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2"
+              className="min-w-0 rounded-lg sm:rounded-xl border border-camel-200 bg-camel-50 px-2.5 py-2 text-xs outline-none ring-camel-400 focus:ring-2 sm:px-4 sm:py-2.5 sm:text-sm"
             />
             {date && (
               <button
                 onClick={() => setDate("")}
-                className="rounded-xl border border-camel-200 bg-camel-100 px-3 py-3 text-xs font-semibold text-camel-700 transition hover:bg-camel-200"
+                className="rounded-lg sm:rounded-xl border border-camel-200 bg-camel-100 px-2.5 py-2 text-xs font-semibold text-camel-700 transition hover:bg-camel-200 sm:px-3 sm:py-2.5"
               >
                 Xóa lọc ngày
               </button>
@@ -658,14 +585,14 @@ export default function AdminDashboard({ session }: { session: Session }) {
                     </div>
 
                     {/* Hành động: nút chính luôn nổi nhất, ghi chú cùng hàng để không lệch bố cục */}
-                    <div className="grid w-full grid-cols-2 gap-2 md:w-auto md:shrink-0 md:flex-row md:flex-wrap md:justify-end">
+                    <div className="grid w-full grid-cols-2 gap-1.5 sm:gap-2 md:w-auto md:shrink-0 md:flex-row md:flex-wrap md:justify-end">
                       {booking.status === "PENDING" && (
                         <button
                           onClick={() =>
                             patch(booking.id, { status: "CONFIRMED" })
                           }
                           disabled={busy}
-                          className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 md:w-auto"
+                          className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <Check size={13} /> Xác nhận
                         </button>
@@ -675,7 +602,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
                           onClick={() => setCompleteTarget(booking)}
                           disabled={busy || !booking.staff}
                           title={booking.staff ? undefined : "Cần giao nhân viên phụ trách trước khi hoàn thành"}
-                          className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
+                          className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <CheckCheck size={13} /> Hoàn thành
                         </button>
@@ -683,9 +610,20 @@ export default function AdminDashboard({ session }: { session: Session }) {
                       {(booking.status === "PENDING" ||
                         booking.status === "CONFIRMED") && (
                         <button
+                          onClick={() => setEditTarget(booking)}
+                          disabled={busy}
+                          title="Đổi dịch vụ cho khách — tổng tiền tính lại theo giá mới"
+                          className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full border border-camel-200 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-700 transition hover:bg-camel-200 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
+                        >
+                          <Pencil size={13} /> Sửa dịch vụ
+                        </button>
+                      )}
+                      {(booking.status === "PENDING" ||
+                        booking.status === "CONFIRMED") && (
+                        <button
                           onClick={() => setCancelTarget(booking)}
                           disabled={busy}
-                          className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-[13px] font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50 md:w-auto"
+                          className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <Ban size={13} /> Hủy
                         </button>
@@ -694,7 +632,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
                         <button
                           onClick={() => share(booking)}
                           disabled={busy}
-                          className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 md:w-auto"
+                          className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <Share2 size={13} />{" "}
                           {copiedId === booking.id ? "Đã copy ✓" : "Chia sẻ"}
@@ -703,7 +641,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
                       <button
                         onClick={() => toggleExpand(booking)}
                         title="Ghi chú & chi tiết"
-                        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-camel-200 bg-camel-100 px-4 py-2 text-[13px] font-medium text-camel-700 transition hover:bg-camel-200 ${
+                        className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-camel-200 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-700 transition hover:bg-camel-200 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] ${
                           hasStatusActions ? "md:col-span-1" : "col-span-2 md:col-span-1"
                         }`}
                       >
@@ -802,7 +740,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
                               })
                             }
                             disabled={busy}
-                            className="mt-2 rounded-full bg-camel-800 px-4 py-2 text-[13px] font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50"
+                            className="mt-2 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:px-4 sm:py-2 sm:text-[13px]"
                           >
                             Lưu ghi chú
                           </button>
@@ -841,6 +779,18 @@ export default function AdminDashboard({ session }: { session: Session }) {
               cancelReason: reason,
             });
             if (ok) setCancelTarget(null);
+          }}
+        />
+      )}
+
+      {editTarget && (
+        <EditServicesModal
+          booking={editTarget}
+          busy={busyId === editTarget.id}
+          onClose={() => setEditTarget(null)}
+          onSaved={() => {
+            setEditTarget(null);
+            load();
           }}
         />
       )}
