@@ -6,7 +6,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  allowedDevOrigins: ["192.168.1.16", "192.168.1.6", "localhost"],
+  allowedDevOrigins: ["192.168.1.17", "localhost"],
   async rewrites() {
     // Proxy mọi request /api/* sang backend NestJS (kaylee-api).
     // Nhờ đó cookie session admin vẫn là first-party, không cần cấu hình CORS/credentials rườm rà.
