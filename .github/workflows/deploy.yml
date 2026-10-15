@@ -1,43 +1,24 @@
-name: Deploy to Dev VPS
+name: Deploy to unclebonn vps
 
-on:
+on: 
   push:
-    branches:
-      - main
+    branches: [main]
+
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Join Tailscale
+        uses: tailscale/github-action@v4
         with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          password: ${{ secrets.VPS_PASSWORD }}
-          port: ${{ secrets.VPS_PORT }}
-          script: |
-            # Load môi trường NVM / Node / PM2
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            export PATH=$PATH:/usr/local/bin:~/.nvm/versions/node/$(nvm current)/bin
-          
-            cd /var/www/kaylee-beauty-admin
-
-            # Fetch và checkout code mới nhất từ nhánh dev
-            git fetch origin main
-            git reset --hard origin/main
-
-            # npm install
-            npm install
-
-            # Reload ứng dụng với PM2
-            pm2 reload kaylee-admin || pm2 start npm --name "kaylee-admin" -- run start
-            pm2 save
-            
-      
-        
-          
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Pull code and rebuild docker
+        run: > 
+          tailscale ssh unclebonn@100.117.128.125
+          "set -e; cd ~/kaylee/kaylee-admin &&
+          git pull --ff-only origin main && 
+          docker compose up -d --build &&
+          docker image prune -f"
