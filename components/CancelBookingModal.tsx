@@ -4,7 +4,12 @@ import { useState } from 'react'
 import { formatDate, formatMoney } from '@/lib/status'
 import type { Booking } from '@/lib/types'
 
-const CANCEL_REASONS = ['Khách yêu cầu hủy', 'Khách không đến', 'Đặt trùng lịch', 'Tiệm bận đột xuất']
+const CANCEL_REASONS = [
+  'Khách yêu cầu hủy',
+  'Khách không đến',
+  'Đặt trùng lịch',
+  'Tiệm bận đột xuất',
+]
 
 // Modal hủy lịch dùng chung cho dashboard và trang đơn hàng
 export default function CancelBookingModal({
@@ -22,14 +27,20 @@ export default function CancelBookingModal({
 
   return (
     // Mobile: bottom sheet; từ sm: dialog căn giữa
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-camel-900/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-camel-900/40 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onClose}
+    >
       <div
         className="w-full rounded-t-[2rem] bg-camel-50 p-5 shadow-2xl sm:max-w-md sm:rounded-[2rem] sm:p-7"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="font-serif text-xl text-camel-900 sm:text-2xl">Hủy lịch của {booking.customerName}?</h2>
+        <h2 className="font-serif text-xl text-camel-900 sm:text-2xl">
+          Hủy lịch của {booking.customerName}?
+        </h2>
         <p className="mt-1 text-sm text-camel-600">
-          {formatDate(booking.bookingDate)} · {booking.bookingTime} · {formatMoney(booking.totalPrice)}
+          {formatDate(booking.bookingDate)} · {booking.bookingTime} ·{' '}
+          {formatMoney(booking.totalPrice)}
         </p>
         <p className="mt-5 text-sm font-semibold text-camel-900">Lý do hủy *</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -39,7 +50,9 @@ export default function CancelBookingModal({
               type="button"
               onClick={() => setReason(option)}
               className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                reason === option ? 'bg-camel-800 text-camel-50' : 'border border-camel-200 bg-camel-100 text-camel-700 hover:bg-camel-200'
+                reason === option
+                  ? 'bg-camel-800 text-camel-50'
+                  : 'border border-camel-200 bg-camel-100 text-camel-700 hover:bg-camel-200'
               }`}
             >
               {option}

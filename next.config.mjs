@@ -3,7 +3,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  output: "standalone",
+  output: 'standalone',
   images: {
     unoptimized: true,
   },
@@ -13,12 +13,9 @@ const nextConfig = {
     // Lưu ý: rewrites được baking vào build lúc `next build` (đọc .env lúc build),
     // còn khi chạy `next dev` thì đọc trực tiếp từ file này.
     // Trên Vercel: set biến môi trường API_URL trỏ tới API (VD: http://<vps>:3001).
-    const apiUrl = (process.env.API_URL || "http://localhost:3001").replace(
-      /\/$/,
-      "",
-    );
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    const apiUrl = (process.env.API_URL || 'http://localhost:3001').replace(/\/$/, '')
+    return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }]
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

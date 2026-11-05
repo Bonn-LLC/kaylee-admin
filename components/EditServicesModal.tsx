@@ -7,7 +7,13 @@ import { toast } from '@/lib/toast'
 import { formatDate, formatMoney } from '@/lib/status'
 import type { Booking, BookingService } from '@/lib/types'
 
-type CatalogService = { id: number; name: string; nameEn: string; price: string; image: string | null }
+type CatalogService = {
+  id: number
+  name: string
+  nameEn: string
+  price: string
+  image: string | null
+}
 type CatalogCategory = { id: number; name: string; services: CatalogService[] }
 
 // Mục dịch vụ dạng phẳng khớp với snapshot JSON lưu trong booking
@@ -33,7 +39,9 @@ export default function EditServicesModal({
   onClose: () => void
   onSaved: () => void
 }) {
-  const [current, setCurrent] = useState<BookingService[]>(() => booking.services.map((service) => ({ ...service })))
+  const [current, setCurrent] = useState<BookingService[]>(() =>
+    booking.services.map((service) => ({ ...service })),
+  )
   const [customItems, setCustomItems] = useState<CustomItem[]>([])
   const [showCustom, setShowCustom] = useState(false)
   const [customName, setCustomName] = useState('')
@@ -67,7 +75,12 @@ export default function EditServicesModal({
   const flat: FlatService[] = useMemo(
     () =>
       catalog.flatMap((cat) =>
-        cat.services.map((service) => ({ vi: service.name, en: service.nameEn || service.name, price: service.price, category: cat.name })),
+        cat.services.map((service) => ({
+          vi: service.name,
+          en: service.nameEn || service.name,
+          price: service.price,
+          category: cat.name,
+        })),
       ),
     [catalog],
   )
@@ -77,7 +90,11 @@ export default function EditServicesModal({
     () =>
       current
         .filter((service) => !flat.some((item) => item.vi === service.vi))
-        .map((service) => ({ key: `legacy-${service.vi}`, vi: service.vi, price: String(parsePriceVnd(service.price)) })),
+        .map((service) => ({
+          key: `legacy-${service.vi}`,
+          vi: service.vi,
+          price: String(parsePriceVnd(service.price)),
+        })),
     [current, flat],
   )
 
@@ -86,7 +103,9 @@ export default function EditServicesModal({
       catalog
         .filter((cat) => cat.name === category)
         .flatMap((cat) => cat.services.map((service) => ({ service })))
-        .filter(({ service }) => `${service.name} ${service.nameEn}`.toLowerCase().includes(search.toLowerCase())),
+        .filter(({ service }) =>
+          `${service.name} ${service.nameEn}`.toLowerCase().includes(search.toLowerCase()),
+        ),
     [catalog, category, search],
   )
 
@@ -100,7 +119,9 @@ export default function EditServicesModal({
   const toggleService = (item: FlatService) => {
     setServicesError('')
     setCurrent((list) =>
-      list.some((service) => service.vi === item.vi) ? list.filter((service) => service.vi !== item.vi) : [...list, { ...item }],
+      list.some((service) => service.vi === item.vi)
+        ? list.filter((service) => service.vi !== item.vi)
+        : [...list, { ...item }],
     )
   }
 
@@ -116,7 +137,10 @@ export default function EditServicesModal({
   const addCustomItem = () => {
     const trimmedName = customName.trim()
     if (trimmedName.length < 2 || !priceDigits || Number(priceDigits) <= 0) return
-    setCustomItems((list) => [...list, { key: `custom-${++customKey}`, vi: trimmedName, price: priceDigits }])
+    setCustomItems((list) => [
+      ...list,
+      { key: `custom-${++customKey}`, vi: trimmedName, price: priceDigits },
+    ])
     setCustomName('')
     setCustomPrice('')
   }
@@ -163,7 +187,10 @@ export default function EditServicesModal({
 
   return (
     // Mobile: bottom sheet trượt từ dưới lên; từ sm: dialog căn giữa
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-camel-900/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-camel-900/40 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onClose}
+    >
       <div
         className="flex h-[88vh] w-full flex-col rounded-t-[2rem] bg-camel-50 shadow-2xl sm:h-auto sm:max-h-[85vh] sm:max-w-2xl sm:rounded-[2rem]"
         onClick={(event) => event.stopPropagation()}
@@ -172,10 +199,15 @@ export default function EditServicesModal({
           <div>
             <h2 className="font-serif text-xl text-camel-900 sm:text-2xl">Sửa dịch vụ đơn</h2>
             <p className="mt-0.5 text-xs text-camel-600">
-              {booking.customerName} · {formatDate(booking.bookingDate)} · {booking.bookingTime} · hiện tại {formatMoney(booking.totalPrice)}
+              {booking.customerName} · {formatDate(booking.bookingDate)} · {booking.bookingTime} ·
+              hiện tại {formatMoney(booking.totalPrice)}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Đóng" className="rounded-full border border-camel-200 bg-camel-100 p-2.5 text-camel-700 transition hover:bg-camel-200">
+          <button
+            onClick={onClose}
+            aria-label="Đóng"
+            className="rounded-full border border-camel-200 bg-camel-100 p-2.5 text-camel-700 transition hover:bg-camel-200"
+          >
             <X size={16} />
           </button>
         </div>
@@ -183,7 +215,9 @@ export default function EditServicesModal({
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
           {/* Lỗi từ máy chủ (VD: đơn vừa bị hoàn thành bởi người khác) — đặt ở đầu modal */}
           {serverError && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{serverError}</p>
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+              {serverError}
+            </p>
           )}
 
           <div>
@@ -191,7 +225,9 @@ export default function EditServicesModal({
               <p className="text-sm font-semibold text-camel-900">Dịch vụ trong đơn *</p>
               <span className="text-xs font-semibold text-camel-600">{totalCount} đã chọn</span>
             </div>
-            {servicesError && <p className="mt-1 text-xs font-medium text-red-600">{servicesError}</p>}
+            {servicesError && (
+              <p className="mt-1 text-xs font-medium text-red-600">{servicesError}</p>
+            )}
             {catalogLoading ? (
               <p className="mt-3 text-sm text-camel-500">Đang tải dịch vụ...</p>
             ) : (
@@ -203,7 +239,9 @@ export default function EditServicesModal({
                       key={cat.id}
                       onClick={() => setCategory(cat.name)}
                       className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
-                        cat.name === category ? 'bg-camel-800 text-camel-50 shadow-sm' : 'border border-camel-200 bg-camel-50 text-camel-700 hover:border-camel-500 hover:bg-camel-100'
+                        cat.name === category
+                          ? 'bg-camel-800 text-camel-50 shadow-sm'
+                          : 'border border-camel-200 bg-camel-50 text-camel-700 hover:border-camel-500 hover:bg-camel-100'
                       }`}
                     >
                       {cat.name}
@@ -211,7 +249,10 @@ export default function EditServicesModal({
                   ))}
                 </div>
                 <div className="relative mt-3">
-                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-camel-500" />
+                  <Search
+                    size={15}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-camel-500"
+                  />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -226,20 +267,39 @@ export default function EditServicesModal({
                       <button
                         type="button"
                         key={service.id}
-                        onClick={() => toggleService({ vi: service.name, en: service.nameEn || service.name, price: service.price, category })}
+                        onClick={() =>
+                          toggleService({
+                            vi: service.name,
+                            en: service.nameEn || service.name,
+                            price: service.price,
+                            category,
+                          })
+                        }
                         className={`flex min-h-[52px] items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${
-                          active ? 'border-camel-700 bg-camel-800 shadow-sm' : 'border-camel-200 bg-camel-50 hover:border-camel-500 hover:bg-camel-100'
+                          active
+                            ? 'border-camel-700 bg-camel-800 shadow-sm'
+                            : 'border-camel-200 bg-camel-50 hover:border-camel-500 hover:bg-camel-100'
                         }`}
                       >
-                        <span className={`text-[13px] leading-snug ${active ? 'text-camel-50' : 'text-camel-900'}`}>{service.name}</span>
-                        <span className={`flex shrink-0 items-center gap-1.5 text-[13px] font-semibold ${active ? 'text-camel-200' : 'text-camel-700'}`}>
+                        <span
+                          className={`text-[13px] leading-snug ${active ? 'text-camel-50' : 'text-camel-900'}`}
+                        >
+                          {service.name}
+                        </span>
+                        <span
+                          className={`flex shrink-0 items-center gap-1.5 text-[13px] font-semibold ${active ? 'text-camel-200' : 'text-camel-700'}`}
+                        >
                           {formatPriceVnd(service.price)}
                           {active && <Check size={13} strokeWidth={2.5} />}
                         </span>
                       </button>
                     )
                   })}
-                  {visibleServices.length === 0 && <p className="col-span-full py-4 text-center text-sm text-camel-500">Không tìm thấy dịch vụ nào.</p>}
+                  {visibleServices.length === 0 && (
+                    <p className="col-span-full py-4 text-center text-sm text-camel-500">
+                      Không tìm thấy dịch vụ nào.
+                    </p>
+                  )}
                 </div>
 
                 {/* Dịch vụ tự điền: dùng khi dịch vụ khách yêu cầu không có trong danh mục */}
@@ -290,17 +350,17 @@ export default function EditServicesModal({
                       {current
                         .filter((service) => !legacyCustom.some((item) => item.vi === service.vi))
                         .map((service) => (
-                        <button
-                          type="button"
-                          key={service.vi}
-                          onClick={() => removeService(service.vi)}
-                          className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition hover:bg-camel-700"
-                          title="Bấm để bỏ dịch vụ này"
-                        >
-                          <span className="max-w-[180px] truncate">{service.vi}</span>
-                          <X size={11} className="text-camel-300" />
-                        </button>
-                      ))}
+                          <button
+                            type="button"
+                            key={service.vi}
+                            onClick={() => removeService(service.vi)}
+                            className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition hover:bg-camel-700"
+                            title="Bấm để bỏ dịch vụ này"
+                          >
+                            <span className="max-w-[180px] truncate">{service.vi}</span>
+                            <X size={11} className="text-camel-300" />
+                          </button>
+                        ))}
                       {[...legacyCustom, ...customItems].map((item) => (
                         <button
                           type="button"
@@ -313,13 +373,18 @@ export default function EditServicesModal({
                           title="Dịch vụ tự điền — bấm để xóa"
                         >
                           <span className="max-w-[180px] truncate">{item.vi}</span>
-                          <span className="font-normal text-camel-600">{Number(item.price).toLocaleString('vi-VN')}₫</span>
+                          <span className="font-normal text-camel-600">
+                            {Number(item.price).toLocaleString('vi-VN')}₫
+                          </span>
                           <X size={11} className="text-camel-500" />
                         </button>
                       ))}
                     </div>
                     <p className="text-sm text-camel-800">
-                      Tạm tính: <span className="font-serif text-lg font-semibold">{total.toLocaleString('vi-VN')}₫</span>
+                      Tạm tính:{' '}
+                      <span className="font-serif text-lg font-semibold">
+                        {total.toLocaleString('vi-VN')}₫
+                      </span>
                     </p>
                   </div>
                 )}
@@ -329,7 +394,10 @@ export default function EditServicesModal({
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-camel-200 px-5 py-4 sm:px-7">
-          <button onClick={onClose} className="min-h-11 rounded-full border border-camel-300 bg-camel-100 px-6 py-3 text-sm font-medium text-camel-800 transition hover:bg-camel-200">
+          <button
+            onClick={onClose}
+            className="min-h-11 rounded-full border border-camel-300 bg-camel-100 px-6 py-3 text-sm font-medium text-camel-800 transition hover:bg-camel-200"
+          >
             Đóng
           </button>
           <button

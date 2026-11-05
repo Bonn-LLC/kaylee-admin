@@ -3,7 +3,9 @@ import { toast } from '@/lib/toast'
 // Ưu tiên navigator.share; không hỗ trợ thì copy link (caller hiện "Đã copy ✓").
 import type { Booking } from '@/lib/types'
 
-export async function shareBooking(booking: Pick<Booking, 'id' | 'customerName'>): Promise<'shared' | 'copied' | 'failed'> {
+export async function shareBooking(
+  booking: Pick<Booking, 'id' | 'customerName'>,
+): Promise<'shared' | 'copied' | 'failed'> {
   let url = ''
   try {
     const res = await fetch(`/api/bookings/${booking.id}/share`, { method: 'POST' })
@@ -20,7 +22,11 @@ export async function shareBooking(booking: Pick<Booking, 'id' | 'customerName'>
 
   try {
     if (typeof navigator.share === 'function') {
-      await navigator.share({ title: 'Hóa đơn — Kaylee Beauty Studio', text: `Hóa đơn dịch vụ của ${booking.customerName}`, url })
+      await navigator.share({
+        title: 'Hóa đơn — Kaylee Beauty Studio',
+        text: `Hóa đơn dịch vụ của ${booking.customerName}`,
+        url,
+      })
       return 'shared'
     }
   } catch {

@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -60,7 +60,7 @@ input {
   color: #ba8145;
 }
 .nav-link::after {
-  content: "";
+  content: '';
   position: absolute;
   bottom: -8px;
   left: 0;
@@ -78,9 +78,9 @@ input {
 }
 
 /* cho vào app/globals.css — fix 1 lần cho mọi date input */
-input[type="date"],
-input[type="time"],
-input[type="datetime-local"] {
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'] {
   -webkit-appearance: none;
   appearance: none;
   min-width: 0;

@@ -1,7 +1,7 @@
-"use client";
+'use client'
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Ban,
   Check,
@@ -16,16 +16,16 @@ import {
   UserPlus,
   Users,
   Wallet,
-} from "lucide-react";
-import AdminHeader from "@/components/AdminHeader";
-import Toaster from "@/components/Toaster";
-import ConfirmDialog from "@/components/ConfirmDialog";
-import EditServicesModal from "@/components/EditServicesModal";
-import CancelBookingModal from "@/components/CancelBookingModal";
-import { RevenueChartD3 } from "@/components/RevenueChartD3";
-import { shareBooking } from "@/lib/share";
-import { toast } from "@/lib/toast";
-import { formatPriceVnd } from "@/lib/booking";
+} from 'lucide-react'
+import AdminHeader from '@/components/AdminHeader'
+import Toaster from '@/components/Toaster'
+import ConfirmDialog from '@/components/ConfirmDialog'
+import EditServicesModal from '@/components/EditServicesModal'
+import CancelBookingModal from '@/components/CancelBookingModal'
+import { RevenueChartD3 } from '@/components/RevenueChartD3'
+import { shareBooking } from '@/lib/share'
+import { toast } from '@/lib/toast'
+import { formatPriceVnd } from '@/lib/booking'
 import {
   formatCreatedAt,
   formatDate,
@@ -36,117 +36,115 @@ import {
   STATUS_OPTIONS,
   STATUS_STYLE,
   weekdayShort,
-} from "@/lib/status";
-import type { Session } from "@/lib/auth";
-import type { Booking, StaffMember } from "@/lib/types";
+} from '@/lib/status'
+import type { Session } from '@/lib/auth'
+import type { Booking, StaffMember } from '@/lib/types'
 
 type Stats = {
-  today: number;
-  pending: number;
-  confirmed: number;
-  total: number;
-};
+  today: number
+  pending: number
+  confirmed: number
+  total: number
+}
 type RevenueStats = {
-  month: string;
-  totalRevenue: number;
-  totalBookings: number;
-  todayRevenue: number;
-  todayBookings: number;
-  monthRevenue: number;
-  upcomingCount: number;
-  perDay: { date: string; revenue: number; count: number }[];
-  topServices: { name: string; count: number; revenue: number }[];
-};
+  month: string
+  totalRevenue: number
+  totalBookings: number
+  todayRevenue: number
+  todayBookings: number
+  monthRevenue: number
+  upcomingCount: number
+  perDay: { date: string; revenue: number; count: number }[]
+  topServices: { name: string; count: number; revenue: number }[]
+}
 
 // Rút gọn mốc tiền cho trục Y (VD: 1.5M, 500k, 0)
 function formatCompactMoney(value: number) {
-  if (value === 0) return "0";
+  if (value === 0) return '0'
   if (value >= 1_000_000) {
-    const formatted = (value / 1_000_000).toFixed(1).replace(/\.0$/, "");
-    return `${formatted}M`;
+    const formatted = (value / 1_000_000).toFixed(1).replace(/\.0$/, '')
+    return `${formatted}M`
   }
   if (value >= 1_000) {
-    const formatted = (value / 1_000).toFixed(0);
-    return `${formatted}k`;
+    const formatted = (value / 1_000).toFixed(0)
+    return `${formatted}k`
   }
-  return String(value);
+  return String(value)
 }
 
 export default function AdminDashboard({ session }: { session: Session }) {
-  const router = useRouter();
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const router = useRouter()
+  const [bookings, setBookings] = useState<Booking[]>([])
   const [stats, setStats] = useState<Stats>({
     today: 0,
     pending: 0,
     confirmed: 0,
     total: 0,
-  });
-  const [revenue, setRevenue] = useState<RevenueStats | null>(null);
+  })
+  const [revenue, setRevenue] = useState<RevenueStats | null>(null)
   const [month, setMonth] = useState(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  });
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [date, setDate] = useState("");
-  const [status, setStatus] = useState<"" | Booking["status"]>("");
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [statusOpen, setStatusOpen] = useState(false);
-  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
-  const [completeTarget, setCompleteTarget] = useState<Booking | null>(null);
-  const [editTarget, setEditTarget] = useState<Booking | null>(null);
-  const [staff, setStaff] = useState<StaffMember[]>([]);
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  })
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [date, setDate] = useState('')
+  const [status, setStatus] = useState<'' | Booking['status']>('')
+  const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({})
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const [copiedId, setCopiedId] = useState<number | null>(null)
+  const [statusOpen, setStatusOpen] = useState(false)
+  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null)
+  const [completeTarget, setCompleteTarget] = useState<Booking | null>(null)
+  const [editTarget, setEditTarget] = useState<Booking | null>(null)
+  const [staff, setStaff] = useState<StaffMember[]>([])
 
   useEffect(() => {
-    let alive = true;
-    fetch("/api/staff")
+    let alive = true
+    fetch('/api/staff')
       .then((res) => (res.ok ? res.json() : { staff: [] }))
       .then((data) => {
-        if (alive) setStaff((data?.staff ?? []) as StaffMember[]);
+        if (alive) setStaff((data?.staff ?? []) as StaffMember[])
       })
-      .catch(() => {});
+      .catch(() => {})
     return () => {
-      alive = false;
-    };
-  }, []);
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [query]);
+    const timer = setTimeout(() => setDebouncedQuery(query.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [query])
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (date) params.set("date", date);
-    if (status) params.set("status", status);
-    if (debouncedQuery) params.set("q", debouncedQuery);
-    params.set("sort", "newest"); // dashboard giữ thứ tự ngày hẹn muộn nhất trước, trang Đơn hàng mới mặc định sớm nhất
+    setLoading(true)
+    const params = new URLSearchParams()
+    if (date) params.set('date', date)
+    if (status) params.set('status', status)
+    if (debouncedQuery) params.set('q', debouncedQuery)
+    params.set('sort', 'newest') // dashboard giữ thứ tự ngày hẹn muộn nhất trước, trang Đơn hàng mới mặc định sớm nhất
     try {
       const [bookingsRes, statsRes] = await Promise.all([
         fetch(`/api/bookings?${params.toString()}`),
         fetch(`/api/stats?month=${month}`),
-      ]);
+      ])
       if (bookingsRes.status === 401 || statsRes.status === 401) {
-        router.replace("/login");
-        return;
+        router.replace('/login')
+        return
       }
-      const data = await bookingsRes.json().catch(() => null);
-      const rev = await statsRes.json().catch(() => null);
+      const data = await bookingsRes.json().catch(() => null)
+      const rev = await statsRes.json().catch(() => null)
       if (!bookingsRes.ok || !data) {
-        setLoadError(data?.error || "Không thể tải danh sách lịch.");
-        setBookings([]);
+        setLoadError(data?.error || 'Không thể tải danh sách lịch.')
+        setBookings([])
       } else {
-        setBookings(data.bookings ?? []);
-        setStats(
-          data.stats ?? { today: 0, pending: 0, confirmed: 0, total: 0 },
-        );
-        setLoadError("");
+        setBookings(data.bookings ?? [])
+        setStats(data.stats ?? { today: 0, pending: 0, confirmed: 0, total: 0 })
+        setLoadError('')
       }
       if (statsRes.ok && rev && !rev.error) {
         // Tương thích cả định dạng cũ và định dạng backend NestJS StatsService (daily, services, summary)
@@ -156,19 +154,19 @@ export default function AdminDashboard({ session }: { session: Session }) {
             date: d.date,
             revenue: d.revenue ?? 0,
             count: d.bookings ?? d.count ?? 0,
-          }));
+          }))
         const servicesList =
           rev.topServices ??
           (rev.services ?? []).map((s: any) => ({
             name: s.name,
             count: s.count ?? 0,
             revenue: s.revenue ?? 0,
-          }));
+          }))
         const todayStr = (() => {
-          const now = new Date();
-          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-        })();
-        const todayItem = dailyList.find((d: any) => d.date === todayStr);
+          const now = new Date()
+          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+        })()
+        const todayItem = dailyList.find((d: any) => d.date === todayStr)
 
         setRevenue({
           month: rev.month ?? month,
@@ -180,95 +178,84 @@ export default function AdminDashboard({ session }: { session: Session }) {
           upcomingCount: rev.upcomingCount ?? 0,
           perDay: dailyList,
           topServices: servicesList,
-        });
+        })
       }
     } catch {
-      setLoadError("Không thể kết nối máy chủ.");
+      setLoadError('Không thể kết nối máy chủ.')
     }
-    setLoading(false);
-  }, [date, status, debouncedQuery, month, router]);
+    setLoading(false)
+  }, [date, status, debouncedQuery, month, router])
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load()
+  }, [load])
 
   const patch = async (id: number, body: Record<string, unknown>) => {
-    setBusyId(id);
+    setBusyId(id)
     try {
       const res = await fetch(`/api/bookings/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-      });
+      })
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        toast.error(data.error || "Không thể cập nhật lịch.");
-        return false;
+        const data = await res.json().catch(() => ({}))
+        toast.error(data.error || 'Không thể cập nhật lịch.')
+        return false
       }
-      await load();
-      return true;
+      await load()
+      return true
     } catch {
-      toast.error("Không thể kết nối máy chủ.");
-      return false;
+      toast.error('Không thể kết nối máy chủ.')
+      return false
     } finally {
-      setBusyId(null);
+      setBusyId(null)
     }
-  };
+  }
 
   const share = async (booking: Booking) => {
-    setBusyId(booking.id);
-    const result = await shareBooking(booking);
-    setBusyId(null);
-    if (result === "copied") {
-      setCopiedId(booking.id);
-      setTimeout(
-        () =>
-          setCopiedId((current) => (current === booking.id ? null : current)),
-        2500,
-      );
+    setBusyId(booking.id)
+    const result = await shareBooking(booking)
+    setBusyId(null)
+    if (result === 'copied') {
+      setCopiedId(booking.id)
+      setTimeout(() => setCopiedId((current) => (current === booking.id ? null : current)), 2500)
     }
-  };
+  }
 
   const toggleExpand = (booking: Booking) => {
     setExpandedId((current) => {
-      const next = current === booking.id ? null : booking.id;
+      const next = current === booking.id ? null : booking.id
       if (next !== null)
         setNoteDrafts((drafts) => ({
           ...drafts,
-          [booking.id]: booking.note ?? "",
-        }));
-      return next;
-    });
-  };
+          [booking.id]: booking.note ?? '',
+        }))
+      return next
+    })
+  }
 
   const today = (() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  })();
-  const maxDayRevenue = Math.max(
-    1,
-    ...(revenue?.perDay ?? []).map((day) => day.revenue),
-  );
-  const topMax = Math.max(
-    1,
-    ...(revenue?.topServices ?? []).map((service) => service.count),
-  );
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  })()
+  const maxDayRevenue = Math.max(1, ...(revenue?.perDay ?? []).map((day) => day.revenue))
+  const topMax = Math.max(1, ...(revenue?.topServices ?? []).map((service) => service.count))
 
   const overviewCards = [
-    { label: "Lịch hôm nay", value: String(stats.today) },
-    { label: "Chờ xác nhận", value: String(stats.pending) },
-    { label: "Đã xác nhận", value: String(stats.confirmed) },
-    { label: "Lịch chưa tới", value: String(revenue?.upcomingCount ?? 0) },
+    { label: 'Lịch hôm nay', value: String(stats.today) },
+    { label: 'Chờ xác nhận', value: String(stats.pending) },
+    { label: 'Đã xác nhận', value: String(stats.confirmed) },
+    { label: 'Lịch chưa tới', value: String(revenue?.upcomingCount ?? 0) },
     {
-      label: "Doanh thu hôm nay",
+      label: 'Doanh thu hôm nay',
       value: formatMoney(revenue?.todayRevenue ?? 0),
     },
-    { label: "Doanh thu tổng", value: formatMoney(revenue?.totalRevenue ?? 0) },
-  ];
+    { label: 'Doanh thu tổng', value: formatMoney(revenue?.totalRevenue ?? 0) },
+  ]
 
   const currentStatus =
-    STATUS_OPTIONS.find((option) => option.value === status) ??
-    STATUS_OPTIONS[0];
+    STATUS_OPTIONS.find((option) => option.value === status) ?? STATUS_OPTIONS[0]
 
   return (
     <div className="min-h-screen bg-camel-50 text-camel-900">
@@ -276,9 +263,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
       <Toaster />
 
       <main className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-10">
-        <p className="hidden text-xs text-camel-500 md:block">
-          Xin chào, {session.username}
-        </p>
+        <p className="hidden text-xs text-camel-500 md:block">Xin chào, {session.username}</p>
 
         <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {overviewCards.map((card) => (
@@ -289,9 +274,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-camel-600">
                 {card.label}
               </p>
-              <p className="mt-2 font-serif text-2xl text-camel-900">
-                {card.value}
-              </p>
+              <p className="mt-2 font-serif text-2xl text-camel-900">{card.value}</p>
             </div>
           ))}
         </div>
@@ -301,11 +284,10 @@ export default function AdminDashboard({ session }: { session: Session }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="inline-flex items-center gap-2 font-serif text-xl text-camel-900">
-                  <Wallet size={17} className="text-camel-600" /> Doanh thu theo
-                  ngày
+                  <Wallet size={17} className="text-camel-600" /> Doanh thu theo ngày
                 </h2>
                 <p className="mt-1 text-xs text-camel-600">
-                  Tổng tiền lịch đã hoàn thành trong tháng ·{" "}
+                  Tổng tiền lịch đã hoàn thành trong tháng ·{' '}
                   {formatMoney(revenue?.monthRevenue ?? 0)}
                 </p>
               </div>
@@ -342,9 +324,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
           </section>
 
           <section className="rounded-2xl border border-camel-200 bg-camel-50 p-5">
-            <h2 className="font-serif text-xl text-camel-900">
-              Dịch vụ được dùng nhiều nhất
-            </h2>
+            <h2 className="font-serif text-xl text-camel-900">Dịch vụ được dùng nhiều nhất</h2>
             <p className="mt-1 text-xs text-camel-600">Toàn bộ lịch chưa hủy</p>
             <div className="mt-5 space-y-3.5">
               {(revenue?.topServices ?? []).length === 0 && (
@@ -400,7 +380,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
               {currentStatus.label}
               <ChevronDown
                 size={14}
-                className={`text-camel-500 transition-transform ${statusOpen ? "rotate-180" : ""}`}
+                className={`text-camel-500 transition-transform ${statusOpen ? 'rotate-180' : ''}`}
               />
             </button>
             {statusOpen && (
@@ -415,17 +395,13 @@ export default function AdminDashboard({ session }: { session: Session }) {
                       key={option.label}
                       type="button"
                       onClick={() => {
-                        setStatus(option.value);
-                        setStatusOpen(false);
+                        setStatus(option.value)
+                        setStatusOpen(false)
                       }}
                       className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-camel-800 transition hover:bg-camel-100"
                     >
                       <span className={`h-2 w-2 rounded-full ${option.dot}`} />
-                      <span
-                        className={
-                          option.value === status ? "font-semibold" : ""
-                        }
-                      >
+                      <span className={option.value === status ? 'font-semibold' : ''}>
                         {option.label}
                       </span>
                       {option.value === status && (
@@ -446,7 +422,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
             />
             {date && (
               <button
-                onClick={() => setDate("")}
+                onClick={() => setDate('')}
                 className="rounded-lg sm:rounded-xl border border-camel-200 bg-camel-100 px-2.5 py-2 text-xs font-semibold text-camel-700 transition hover:bg-camel-200 sm:px-3 sm:py-2.5"
               >
                 Xóa lọc ngày
@@ -471,30 +447,27 @@ export default function AdminDashboard({ session }: { session: Session }) {
             ))
           ) : bookings.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-camel-300 bg-camel-100/30 p-14 text-center">
-              <p className="font-serif text-2xl text-camel-800">
-                Chưa có lịch đặt nào
-              </p>
+              <p className="font-serif text-2xl text-camel-800">Chưa có lịch đặt nào</p>
               <p className="mt-2 text-sm text-camel-600">
-                Lịch khách đặt từ website hoặc lịch bạn thêm tại đây sẽ hiện ở
-                danh sách này.
+                Lịch khách đặt từ website hoặc lịch bạn thêm tại đây sẽ hiện ở danh sách này.
               </p>
             </div>
           ) : (
             bookings.map((booking) => {
-              const expanded = expandedId === booking.id;
-              const busy = busyId === booking.id;
+              const expanded = expandedId === booking.id
+              const busy = busyId === booking.id
               const services = (booking.services ?? []) as {
-                vi: string;
-                en: string;
-                price: string;
-                category: string;
-              }[];
-              const [year, month, day] = booking.bookingDate.split("-");
-              const showYear = year !== String(new Date().getFullYear());
+                vi: string
+                en: string
+                price: string
+                category: string
+              }[]
+              const [year, month, day] = booking.bookingDate.split('-')
+              const showYear = year !== String(new Date().getFullYear())
               const hasStatusActions =
-                booking.status === "PENDING" ||
-                booking.status === "CONFIRMED" ||
-                booking.status === "COMPLETED";
+                booking.status === 'PENDING' ||
+                booking.status === 'CONFIRMED' ||
+                booking.status === 'COMPLETED'
               return (
                 <article
                   key={booking.id}
@@ -509,9 +482,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
                       <span className="font-serif text-xl leading-none text-camel-900 md:mt-1.5">
                         {day}/{month}
                         {showYear && (
-                          <span className="text-sm font-normal text-camel-500">
-                            /{year}
-                          </span>
+                          <span className="text-sm font-normal text-camel-500">/{year}</span>
                         )}
                       </span>
                       <span className="text-sm font-bold text-camel-800 md:mt-1.5">
@@ -526,9 +497,9 @@ export default function AdminDashboard({ session }: { session: Session }) {
                           {booking.customerName}
                         </h3>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${booking.source === "WALKIN" ? "bg-camel-800 text-camel-50" : "border border-camel-300 bg-camel-100 text-camel-700"}`}
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${booking.source === 'WALKIN' ? 'bg-camel-800 text-camel-50' : 'border border-camel-300 bg-camel-100 text-camel-700'}`}
                         >
-                          {booking.source === "WALKIN" ? "Tại quầy" : "Online"}
+                          {booking.source === 'WALKIN' ? 'Tại quầy' : 'Online'}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${STATUS_STYLE[booking.status]}`}
@@ -568,16 +539,16 @@ export default function AdminDashboard({ session }: { session: Session }) {
                       </div>
                       <p
                         className="mt-1.5 truncate text-sm text-camel-700"
-                        title={services.map((service) => service.vi).join(", ")}
+                        title={services.map((service) => service.vi).join(', ')}
                       >
                         <span className="font-semibold text-camel-900">
                           {formatMoney(booking.totalPrice)}
                         </span>
                         <span className="mx-1.5 text-camel-300">·</span>
-                        {services[0]?.vi ?? "—"}
+                        {services[0]?.vi ?? '—'}
                         {services.length > 1 && (
                           <span className="text-camel-600">
-                            {" "}
+                            {' '}
                             +{services.length - 1} dịch vụ khác
                           </span>
                         )}
@@ -586,29 +557,30 @@ export default function AdminDashboard({ session }: { session: Session }) {
 
                     {/* Hành động: nút chính luôn nổi nhất, ghi chú cùng hàng để không lệch bố cục */}
                     <div className="grid w-full grid-cols-2 gap-1.5 sm:gap-2 md:w-auto md:shrink-0 md:flex-row md:flex-wrap md:justify-end">
-                      {booking.status === "PENDING" && (
+                      {booking.status === 'PENDING' && (
                         <button
-                          onClick={() =>
-                            patch(booking.id, { status: "CONFIRMED" })
-                          }
+                          onClick={() => patch(booking.id, { status: 'CONFIRMED' })}
                           disabled={busy}
                           className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <Check size={13} /> Xác nhận
                         </button>
                       )}
-                      {booking.status === "CONFIRMED" && (
+                      {booking.status === 'CONFIRMED' && (
                         <button
                           onClick={() => setCompleteTarget(booking)}
                           disabled={busy || !booking.staff}
-                          title={booking.staff ? undefined : "Cần giao nhân viên phụ trách trước khi hoàn thành"}
+                          title={
+                            booking.staff
+                              ? undefined
+                              : 'Cần giao nhân viên phụ trách trước khi hoàn thành'
+                          }
                           className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <CheckCheck size={13} /> Hoàn thành
                         </button>
                       )}
-                      {(booking.status === "PENDING" ||
-                        booking.status === "CONFIRMED") && (
+                      {(booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
                         <button
                           onClick={() => setEditTarget(booking)}
                           disabled={busy}
@@ -618,8 +590,7 @@ export default function AdminDashboard({ session }: { session: Session }) {
                           <Pencil size={13} /> Sửa dịch vụ
                         </button>
                       )}
-                      {(booking.status === "PENDING" ||
-                        booking.status === "CONFIRMED") && (
+                      {(booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
                         <button
                           onClick={() => setCancelTarget(booking)}
                           disabled={busy}
@@ -628,68 +599,59 @@ export default function AdminDashboard({ session }: { session: Session }) {
                           <Ban size={13} /> Hủy
                         </button>
                       )}
-                      {booking.status === "COMPLETED" && (
+                      {booking.status === 'COMPLETED' && (
                         <button
                           onClick={() => share(booking)}
                           disabled={busy}
                           className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
-                          <Share2 size={13} />{" "}
-                          {copiedId === booking.id ? "Đã copy ✓" : "Chia sẻ"}
+                          <Share2 size={13} /> {copiedId === booking.id ? 'Đã copy ✓' : 'Chia sẻ'}
                         </button>
                       )}
                       <button
                         onClick={() => toggleExpand(booking)}
                         title="Ghi chú & chi tiết"
                         className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-camel-200 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-700 transition hover:bg-camel-200 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] ${
-                          hasStatusActions ? "md:col-span-1" : "col-span-2 md:col-span-1"
+                          hasStatusActions ? 'md:col-span-1' : 'col-span-2 md:col-span-1'
                         }`}
                       >
-                        <StickyNote size={13} /> Ghi chú{" "}
-                        {expanded ? (
-                          <ChevronUp size={12} />
-                        ) : (
-                          <ChevronDown size={12} />
-                        )}
+                        <StickyNote size={13} /> Ghi chú{' '}
+                        {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                       </button>
                     </div>
                   </div>
 
                   {expanded && (
                     <div className="mt-4 grid gap-x-8 gap-y-4 border-t border-camel-200 pt-4 lg:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]">
-                      {booking.status === "CANCELLED" &&
-                        booking.cancelReason && (
-                          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 lg:col-span-3">
-                            <span className="font-bold">Lý do hủy:</span>{" "}
-                            {booking.cancelReason}
-                          </p>
-                        )}
+                      {booking.status === 'CANCELLED' && booking.cancelReason && (
+                        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 lg:col-span-3">
+                          <span className="font-bold">Lý do hủy:</span> {booking.cancelReason}
+                        </p>
+                      )}
                       <label className="block">
                         <span className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">
-                          <span className="inline-flex items-center gap-1"><Users size={11} /> Nhân viên phụ trách</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Users size={11} /> Nhân viên phụ trách
+                          </span>
                         </span>
                         <select
-                          value={booking.staff?.id ?? ""}
+                          value={booking.staff?.id ?? ''}
                           onChange={(event) => {
-                            const value = event.target.value;
+                            const value = event.target.value
                             patch(booking.id, {
-                              staffId: value === "" ? null : Number(value),
-                            });
+                              staffId: value === '' ? null : Number(value),
+                            })
                           }}
                           disabled={busy}
                           className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2"
                         >
                           <option value="">Chưa có nhân viên</option>
                           {staff
-                            .filter(
-                              (member) =>
-                                member.isActive ||
-                                member.id === booking.staff?.id,
-                            )
+                            .filter((member) => member.isActive || member.id === booking.staff?.id)
                             .map((member) => (
                               <option key={member.id} value={member.id}>
                                 {member.name}
-                                {member.isActive ? "" : " (đã khóa)"}
+                                {member.isActive ? '' : ' (đã khóa)'}
                               </option>
                             ))}
                         </select>
@@ -698,57 +660,55 @@ export default function AdminDashboard({ session }: { session: Session }) {
                         </span>
                       </label>
                       <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">
-                            Dịch vụ đã chọn
-                          </p>
-                          <div className="mt-2 space-y-1.5">
-                            {services.map((service, index) => (
-                              <div
-                                key={index}
-                                className="flex items-center justify-between gap-3 text-sm"
-                              >
-                                <span className="text-camel-800">
-                                  {service.vi}
-                                </span>
-                                <span className="font-medium text-camel-700">
-                                  {formatPriceVnd(service.price)}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">
-                            Ghi chú nội bộ
-                          </p>
-                          <textarea
-                            value={noteDrafts[booking.id] ?? ""}
-                            onChange={(event) =>
-                              setNoteDrafts((drafts) => ({
-                                ...drafts,
-                                [booking.id]: event.target.value,
-                              }))
-                            }
-                            rows={3}
-                            placeholder="VD: Khách muốn thử mẫu mới, đến sớm 10 phút..."
-                            className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-100/60 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2"
-                          />
-                          <button
-                            onClick={() =>
-                              patch(booking.id, {
-                                note: noteDrafts[booking.id] ?? "",
-                              })
-                            }
-                            disabled={busy}
-                            className="mt-2 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:px-4 sm:py-2 sm:text-[13px]"
-                          >
-                            Lưu ghi chú
-                          </button>
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">
+                          Dịch vụ đã chọn
+                        </p>
+                        <div className="mt-2 space-y-1.5">
+                          {services.map((service, index) => (
+                            <div
+                              key={index}
+                              className="flex items-center justify-between gap-3 text-sm"
+                            >
+                              <span className="text-camel-800">{service.vi}</span>
+                              <span className="font-medium text-camel-700">
+                                {formatPriceVnd(service.price)}
+                              </span>
+                            </div>
+                          ))}
                         </div>
                       </div>
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">
+                          Ghi chú nội bộ
+                        </p>
+                        <textarea
+                          value={noteDrafts[booking.id] ?? ''}
+                          onChange={(event) =>
+                            setNoteDrafts((drafts) => ({
+                              ...drafts,
+                              [booking.id]: event.target.value,
+                            }))
+                          }
+                          rows={3}
+                          placeholder="VD: Khách muốn thử mẫu mới, đến sớm 10 phút..."
+                          className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-100/60 px-4 py-3 text-sm outline-none ring-camel-400 focus:ring-2"
+                        />
+                        <button
+                          onClick={() =>
+                            patch(booking.id, {
+                              note: noteDrafts[booking.id] ?? '',
+                            })
+                          }
+                          disabled={busy}
+                          className="mt-2 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:px-4 sm:py-2 sm:text-[13px]"
+                        >
+                          Lưu ghi chú
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </article>
-              );
+              )
             })
           )}
         </div>
@@ -762,8 +722,8 @@ export default function AdminDashboard({ session }: { session: Session }) {
           busy={busyId === completeTarget.id}
           onCancel={() => setCompleteTarget(null)}
           onConfirm={async () => {
-            const ok = await patch(completeTarget.id, { status: "COMPLETED" });
-            if (ok) setCompleteTarget(null);
+            const ok = await patch(completeTarget.id, { status: 'COMPLETED' })
+            if (ok) setCompleteTarget(null)
           }}
         />
       )}
@@ -775,10 +735,10 @@ export default function AdminDashboard({ session }: { session: Session }) {
           onClose={() => setCancelTarget(null)}
           onConfirm={async (reason) => {
             const ok = await patch(cancelTarget.id, {
-              status: "CANCELLED",
+              status: 'CANCELLED',
               cancelReason: reason,
-            });
-            if (ok) setCancelTarget(null);
+            })
+            if (ok) setCancelTarget(null)
           }}
         />
       )}
@@ -789,11 +749,11 @@ export default function AdminDashboard({ session }: { session: Session }) {
           busy={busyId === editTarget.id}
           onClose={() => setEditTarget(null)}
           onSaved={() => {
-            setEditTarget(null);
-            load();
+            setEditTarget(null)
+            load()
           }}
         />
       )}
     </div>
-  );
+  )
 }

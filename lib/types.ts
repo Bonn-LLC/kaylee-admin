@@ -2,7 +2,13 @@
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED'
 export type BookingSource = 'ONLINE' | 'WALKIN'
 
-export type BookingService = { vi: string; en: string; price: string; category: string; isCustom?: boolean }
+export type BookingService = {
+  vi: string
+  en: string
+  price: string
+  category: string
+  isCustom?: boolean
+}
 
 export type BookingStaff = { id: number; name: string; photoUrl: string | null }
 

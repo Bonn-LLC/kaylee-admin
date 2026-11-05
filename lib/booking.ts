@@ -14,7 +14,11 @@ export function nowTimeString() {
 }
 
 export function isValidDateString(value: unknown): value is string {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T00:00:00`).getTime())
+  return (
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(new Date(`${value}T00:00:00`).getTime())
+  )
 }
 
 export function isValidTimeString(value: unknown): value is string {
@@ -47,7 +51,10 @@ export function parsePriceVnd(price: string) {
 // Hiển thị giá kèm ₫, luôn nhóm đủ 3 chữ số: '400.000' → '400.000₫', '450000' → '450.000₫',
 // '30.000/bộ' → '30.000₫/bộ', '200.000 – 250.000' → '200.000₫ – 250.000₫', '400k' kiểu cũ → '400.000₫'
 export function formatPriceVnd(price: string) {
-  return price.replace(/(\d[\d.,]*\d|\d)(?:\s*k\b)?/gi, (match) => `${parsePriceVnd(match.trim()).toLocaleString('vi-VN')}₫`)
+  return price.replace(
+    /(\d[\d.,]*\d|\d)(?:\s*k\b)?/gi,
+    (match) => `${parsePriceVnd(match.trim()).toLocaleString('vi-VN')}₫`,
+  )
 }
 
 export type ValidatedBooking = {
@@ -66,7 +73,9 @@ export function validateBookingInput(body: any): { error: string } | { data: Val
 
   const phone = normalizePhone(body?.phone)
   if (phone && !isValidPhone(phone)) {
-    return { error: 'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam (VD: 0912345678).' }
+    return {
+      error: 'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam (VD: 0912345678).',
+    }
   }
 
   const date = body?.date
@@ -76,13 +85,18 @@ export function validateBookingInput(body: any): { error: string } | { data: Val
 
   const time = body?.time
   // Chỉ kiểm định dạng + quá khứ — slot hợp lệ theo lịch làm việc do server (assertSlotAvailable) quyết định
-  if (!isValidTimeString(time)) return { error: 'Khung giờ không hợp lệ. Vui lòng chọn lại trên lịch.' }
-  if (date === today && time <= nowTimeString()) return { error: 'Khung giờ này đã qua. Vui lòng chọn khung giờ khác.' }
+  if (!isValidTimeString(time))
+    return { error: 'Khung giờ không hợp lệ. Vui lòng chọn lại trên lịch.' }
+  if (date === today && time <= nowTimeString())
+    return { error: 'Khung giờ này đã qua. Vui lòng chọn khung giờ khác.' }
 
   const rawServices = Array.isArray(body?.services) ? body.services : []
   const services: BookingService[] = rawServices
     .slice(0, 10)
-    .filter((service: any) => service && typeof service.vi === 'string' && typeof service.price === 'string')
+    .filter(
+      (service: any) =>
+        service && typeof service.vi === 'string' && typeof service.price === 'string',
+    )
     .map((service: any) => ({
       vi: service.vi.slice(0, 120),
       en: typeof service.en === 'string' ? service.en.slice(0, 120) : service.vi.slice(0, 120),
