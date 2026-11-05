@@ -2,7 +2,13 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 export type SessionRole = 'admin' | 'staff'
-export type Session = { username: string; role: SessionRole; id?: number; name?: string; photoUrl?: string | null }
+export type Session = {
+  username: string
+  role: SessionRole
+  id?: number
+  name?: string
+  photoUrl?: string | null
+}
 
 // Dùng lại tên cũ cho chỗ nào chỉ cần username
 export type AdminSession = Session

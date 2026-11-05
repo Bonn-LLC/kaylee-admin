@@ -7,7 +7,14 @@ import AdminHeader from '@/components/AdminHeader'
 import Toaster from '@/components/Toaster'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import EditServicesModal from '@/components/EditServicesModal'
-import { formatDate, formatMoney, monthLabel, shiftMonth, STATUS_LABEL, STATUS_STYLE } from '@/lib/status'
+import {
+  formatDate,
+  formatMoney,
+  monthLabel,
+  shiftMonth,
+  STATUS_LABEL,
+  STATUS_STYLE,
+} from '@/lib/status'
 import { toast } from '@/lib/toast'
 import type { Session } from '@/lib/auth'
 import type { Booking } from '@/lib/types'
@@ -21,7 +28,13 @@ type MyStats = {
 type TodayRoster = {
   date: string
   closed: boolean
-  shifts: { staffId: number; staffName: string; startTime: string; endTime: string; isMe: boolean }[]
+  shifts: {
+    staffId: number
+    staffName: string
+    startTime: string
+    endTime: string
+    isMe: boolean
+  }[]
 }
 
 const AVAILABLE_PAGE_SIZE = 10
@@ -96,7 +109,9 @@ export default function StaffDashboard({ session }: { session: Session }) {
   }, [getJson])
 
   const loadAvailable = useCallback(async () => {
-    const data = await getJson(`/api/bookings/available?page=${availablePage}&pageSize=${AVAILABLE_PAGE_SIZE}`)
+    const data = await getJson(
+      `/api/bookings/available?page=${availablePage}&pageSize=${AVAILABLE_PAGE_SIZE}`,
+    )
     if (data && !data.error) {
       setAvailable(data.bookings ?? [])
       setAvailableTotal(data.total ?? 0)
@@ -108,7 +123,11 @@ export default function StaffDashboard({ session }: { session: Session }) {
     // Đếm cho thẻ thống kê "Lịch sắp tới của tôi"
     const peek = await getJson('/api/bookings/mine?status=upcoming&page=1&pageSize=1')
     if (peek && !peek.error) setMineUpcomingTotal(peek.total ?? 0)
-    const params = new URLSearchParams({ status: mineStatus, page: String(minePage), pageSize: String(MINE_PAGE_SIZE) })
+    const params = new URLSearchParams({
+      status: mineStatus,
+      page: String(minePage),
+      pageSize: String(MINE_PAGE_SIZE),
+    })
     if (mineDate) params.set('date', mineDate)
     const data = await getJson(`/api/bookings/mine?${params.toString()}`)
     if (data && !data.error) {
@@ -120,10 +139,9 @@ export default function StaffDashboard({ session }: { session: Session }) {
 
   useEffect(() => {
     let alive = true
-    Promise.all([loadStats(), loadTodayRoster(), loadAvailable(), loadMine()])
-      .finally(() => {
-        if (alive) setLoading(false)
-      })
+    Promise.all([loadStats(), loadTodayRoster(), loadAvailable(), loadMine()]).finally(() => {
+      if (alive) setLoading(false)
+    })
     return () => {
       alive = false
     }
@@ -188,11 +206,15 @@ export default function StaffDashboard({ session }: { session: Session }) {
     const services = booking.services ?? []
     const isMine = booking.staff?.id != null && booking.staff.id === myId
     return (
-      <article key={booking.id} className={`rounded-2xl border p-4 transition hover:shadow-sm ${isMine ? 'border-camel-500 bg-camel-100/60' : 'border-camel-200 bg-camel-50'}`}>
+      <article
+        key={booking.id}
+        className={`rounded-2xl border p-4 transition hover:shadow-sm ${isMine ? 'border-camel-500 bg-camel-100/60' : 'border-camel-200 bg-camel-50'}`}
+      >
         <div className="grid gap-3 md:grid-cols-[auto_1.4fr_1fr_auto] md:items-center">
           <div className="flex items-center gap-2 md:flex-col md:items-start">
             <p className="inline-flex items-center gap-1.5 font-serif text-base font-semibold text-camel-900">
-              <CalendarDays size={14} className="text-camel-500" /> {formatDate(booking.bookingDate)}
+              <CalendarDays size={14} className="text-camel-500" />{' '}
+              {formatDate(booking.bookingDate)}
             </p>
             <p className="inline-flex items-center gap-1.5 text-sm text-camel-700">
               <Clock3 size={14} className="text-camel-500" /> {booking.bookingTime}
@@ -201,17 +223,28 @@ export default function StaffDashboard({ session }: { session: Session }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate font-serif text-lg text-camel-900">{booking.customerName}</h3>
-              {isMine && <span className="rounded-full bg-camel-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-camel-50">Của bạn</span>}
+              {isMine && (
+                <span className="rounded-full bg-camel-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-camel-50">
+                  Của bạn
+                </span>
+              )}
               {booking.staff && !isMine && (
-                <span className="rounded-full bg-camel-100 px-2 py-0.5 text-[10px] font-semibold text-camel-600">{booking.staff.name} đã nhận</span>
+                <span className="rounded-full bg-camel-100 px-2 py-0.5 text-[10px] font-semibold text-camel-600">
+                  {booking.staff.name} đã nhận
+                </span>
               )}
             </div>
             <p className="mt-0.5 truncate text-sm text-camel-700">
               {services[0]?.vi ?? '—'}
-              {services.length > 1 && <span className="text-camel-500"> +{services.length - 1} dịch vụ khác</span>}
+              {services.length > 1 && (
+                <span className="text-camel-500"> +{services.length - 1} dịch vụ khác</span>
+              )}
             </p>
             {booking.phone ? (
-              <a href={`tel:${booking.phone}`} className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-camel-600 transition hover:text-camel-500">
+              <a
+                href={`tel:${booking.phone}`}
+                className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-camel-600 transition hover:text-camel-500"
+              >
                 <Phone size={11} /> {booking.phone}
               </a>
             ) : (
@@ -219,9 +252,13 @@ export default function StaffDashboard({ session }: { session: Session }) {
             )}
           </div>
           <div>
-            <p className="text-sm font-semibold text-camel-800">{formatMoney(booking.totalPrice)}</p>
+            <p className="text-sm font-semibold text-camel-800">
+              {formatMoney(booking.totalPrice)}
+            </p>
             <p className="mt-1">
-              <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${STATUS_STYLE[booking.status]}`}>
+              <span
+                className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${STATUS_STYLE[booking.status]}`}
+              >
                 {STATUS_LABEL[booking.status]}
               </span>
             </p>
@@ -280,8 +317,13 @@ export default function StaffDashboard({ session }: { session: Session }) {
 
         <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
           {cards.map((card) => (
-            <div key={card.label} className="rounded-2xl border border-camel-200 bg-camel-100/50 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-camel-600">{card.label}</p>
+            <div
+              key={card.label}
+              className="rounded-2xl border border-camel-200 bg-camel-100/50 p-4"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-camel-600">
+                {card.label}
+              </p>
               <p className="mt-2 font-serif text-2xl text-camel-900">{card.value}</p>
             </div>
           ))}
@@ -297,18 +339,26 @@ export default function StaffDashboard({ session }: { session: Session }) {
           ) : todayRoster.closed ? (
             <p className="mt-2 text-sm text-camel-600">Salon đóng cửa hôm nay.</p>
           ) : todayRoster.shifts.length === 0 ? (
-            <p className="mt-2 text-sm text-camel-600">Hôm nay không có nhân viên nào làm — không nhận đặt lịch.</p>
+            <p className="mt-2 text-sm text-camel-600">
+              Hôm nay không có nhân viên nào làm — không nhận đặt lịch.
+            </p>
           ) : (
             <div className="mt-2 flex flex-wrap gap-2">
               {todayRoster.shifts.map((shift) => (
                 <span
                   key={`${shift.staffId}-${shift.startTime}-${shift.endTime}`}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                    shift.isMe ? 'bg-camel-800 text-camel-50' : 'border border-camel-200 bg-camel-100/60 text-camel-700'
+                    shift.isMe
+                      ? 'bg-camel-800 text-camel-50'
+                      : 'border border-camel-200 bg-camel-100/60 text-camel-700'
                   }`}
                 >
                   {shift.staffName}
-                  <span className={shift.isMe ? 'font-normal text-camel-200' : 'font-normal text-camel-500'}>
+                  <span
+                    className={
+                      shift.isMe ? 'font-normal text-camel-200' : 'font-normal text-camel-500'
+                    }
+                  >
                     {shift.startTime}–{shift.endTime}
                   </span>
                 </span>
@@ -325,22 +375,44 @@ export default function StaffDashboard({ session }: { session: Session }) {
                 <Wallet size={17} className="text-camel-600" /> Số đơn đã làm theo ngày
               </h2>
               <p className="mt-1 text-xs text-camel-600">
-                Lịch bạn đã hoàn thành trong tháng · {myStats?.summary.totalCompleted ?? 0} đơn từ trước tới nay
+                Lịch bạn đã hoàn thành trong tháng · {myStats?.summary.totalCompleted ?? 0} đơn từ
+                trước tới nay
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              <button onClick={() => setMonth((m) => shiftMonth(m, -1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100" aria-label="Tháng trước">‹</button>
-              <span className="min-w-32 text-center text-xs font-bold uppercase tracking-wide text-camel-700">{monthLabel(month)}</span>
-              <button onClick={() => setMonth((m) => shiftMonth(m, 1))} className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100" aria-label="Tháng sau">›</button>
+              <button
+                onClick={() => setMonth((m) => shiftMonth(m, -1))}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100"
+                aria-label="Tháng trước"
+              >
+                ‹
+              </button>
+              <span className="min-w-32 text-center text-xs font-bold uppercase tracking-wide text-camel-700">
+                {monthLabel(month)}
+              </span>
+              <button
+                onClick={() => setMonth((m) => shiftMonth(m, 1))}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-camel-700 transition hover:bg-camel-100"
+                aria-label="Tháng sau"
+              >
+                ›
+              </button>
             </div>
           </div>
           <div className="mt-5 flex h-40 items-end gap-[3px]">
             {(myStats?.daily ?? []).map((day) => {
-              const height = day.count > 0 ? Math.max(8, Math.round((day.count / maxDayCount) * 100)) : 3
+              const height =
+                day.count > 0 ? Math.max(8, Math.round((day.count / maxDayCount) * 100)) : 3
               const isToday = day.date === today
               return (
-                <div key={day.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${formatDate(day.date)}: ${day.count} đơn`}>
-                  {day.count > 0 && <span className="text-[10px] font-semibold text-camel-700">{day.count}</span>}
+                <div
+                  key={day.date}
+                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                  title={`${formatDate(day.date)}: ${day.count} đơn`}
+                >
+                  {day.count > 0 && (
+                    <span className="text-[10px] font-semibold text-camel-700">{day.count}</span>
+                  )}
                   <div
                     className={`w-full rounded-t-md transition-all ${isToday ? 'bg-camel-500' : day.count > 0 ? 'bg-camel-800' : 'bg-camel-200'}`}
                     style={{ height: `${height}%` }}
@@ -351,14 +423,21 @@ export default function StaffDashboard({ session }: { session: Session }) {
           </div>
           <div className="mt-1.5 flex gap-[3px]">
             {(myStats?.daily ?? []).map((day) => (
-              <span key={day.date} className={`min-w-0 flex-1 text-center text-[8px] ${day.date === today ? 'font-bold text-camel-800' : 'text-camel-500'}`}>
+              <span
+                key={day.date}
+                className={`min-w-0 flex-1 text-center text-[8px] ${day.date === today ? 'font-bold text-camel-800' : 'text-camel-500'}`}
+              >
                 {Number(day.date.slice(-2))}
               </span>
             ))}
           </div>
         </section>
 
-        {loadError && <p className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{loadError}</p>}
+        {loadError && (
+          <p className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {loadError}
+          </p>
+        )}
 
         {/* Nhận lịch */}
         <section className="mt-8">
@@ -373,9 +452,13 @@ export default function StaffDashboard({ session }: { session: Session }) {
                 >
                   Trước
                 </button>
-                <span className="text-xs font-semibold text-camel-600">{availablePage}/{availableTotalPages}</span>
+                <span className="text-xs font-semibold text-camel-600">
+                  {availablePage}/{availableTotalPages}
+                </span>
                 <button
-                  onClick={() => setAvailablePage((current) => Math.min(availableTotalPages, current + 1))}
+                  onClick={() =>
+                    setAvailablePage((current) => Math.min(availableTotalPages, current + 1))
+                  }
                   disabled={availablePage >= availableTotalPages}
                   className="min-h-9 rounded-full border border-camel-300 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-800 transition hover:bg-camel-200 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px]"
                 >
@@ -384,14 +467,23 @@ export default function StaffDashboard({ session }: { session: Session }) {
               </div>
             )}
           </div>
-          <p className="mt-1 text-xs text-camel-600">Những lịch admin đã xác nhận sẽ hiện ở đây — lịch nào phù hợp thì bấm “Nhận lịch”.</p>
+          <p className="mt-1 text-xs text-camel-600">
+            Những lịch admin đã xác nhận sẽ hiện ở đây — lịch nào phù hợp thì bấm “Nhận lịch”.
+          </p>
           <div className="mt-4 space-y-3">
             {loading ? (
-              Array.from({ length: 2 }).map((_, index) => <div key={index} className="h-20 animate-pulse rounded-2xl border border-camel-200 bg-camel-100/50" />)
+              Array.from({ length: 2 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-20 animate-pulse rounded-2xl border border-camel-200 bg-camel-100/50"
+                />
+              ))
             ) : available.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-camel-300 bg-camel-100/30 p-10 text-center">
                 <p className="font-serif text-xl text-camel-800">Chưa có lịch nào chờ nhận</p>
-                <p className="mt-2 text-sm text-camel-600">Lịch mới sẽ hiện ở đây khi khách đặt hoặc admin thêm.</p>
+                <p className="mt-2 text-sm text-camel-600">
+                  Lịch mới sẽ hiện ở đây khi khách đặt hoặc admin thêm.
+                </p>
               </div>
             ) : (
               available.map((booking) => renderBookingRow(booking, 'available'))
@@ -417,7 +509,9 @@ export default function StaffDashboard({ session }: { session: Session }) {
                 aria-label="Lọc theo trạng thái"
               >
                 {MY_STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
               </select>
               <input
@@ -447,14 +541,23 @@ export default function StaffDashboard({ session }: { session: Session }) {
 
           <div className="mt-4 space-y-3">
             {loading ? (
-              Array.from({ length: 2 }).map((_, index) => <div key={index} className="h-20 animate-pulse rounded-2xl border border-camel-200 bg-camel-100/50" />)
+              Array.from({ length: 2 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-20 animate-pulse rounded-2xl border border-camel-200 bg-camel-100/50"
+                />
+              ))
             ) : mineList.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-camel-300 bg-camel-100/30 p-10 text-center">
                 <p className="font-serif text-xl text-camel-800">
-                  {mineStatus === 'upcoming' && !mineDate ? 'Chưa nhận lịch nào' : 'Không có lịch nào khớp bộ lọc'}
+                  {mineStatus === 'upcoming' && !mineDate
+                    ? 'Chưa nhận lịch nào'
+                    : 'Không có lịch nào khớp bộ lọc'}
                 </p>
                 <p className="mt-2 text-sm text-camel-600">
-                  {mineStatus === 'upcoming' && !mineDate ? 'Bấm “Nhận lịch” ở danh sách phía trên để nhận lịch phù hợp.' : 'Thử đổi trạng thái hoặc chọn ngày khác.'}
+                  {mineStatus === 'upcoming' && !mineDate
+                    ? 'Bấm “Nhận lịch” ở danh sách phía trên để nhận lịch phù hợp.'
+                    : 'Thử đổi trạng thái hoặc chọn ngày khác.'}
                 </p>
               </div>
             ) : (
@@ -464,7 +567,9 @@ export default function StaffDashboard({ session }: { session: Session }) {
 
           {mineTotalPages > 1 && (
             <div className="mt-4 flex items-center justify-between gap-3">
-              <p className="text-sm text-camel-600">Trang {minePage}/{mineTotalPages} · {mineTotal} lịch</p>
+              <p className="text-sm text-camel-600">
+                Trang {minePage}/{mineTotalPages} · {mineTotal} lịch
+              </p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setMinePage((current) => Math.max(1, current - 1))}

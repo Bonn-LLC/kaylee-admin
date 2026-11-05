@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Ban,
   CalendarDays,
@@ -15,15 +15,15 @@ import {
   Share2,
   UserPlus,
   Users,
-} from "lucide-react";
-import AdminHeader from "@/components/AdminHeader";
-import Toaster from "@/components/Toaster";
-import ConfirmDialog from "@/components/ConfirmDialog";
-import CancelBookingModal from "@/components/CancelBookingModal";
-import EditServicesModal from "@/components/EditServicesModal";
-import { shareBooking } from "@/lib/share";
-import { toast } from "@/lib/toast";
-import { formatPriceVnd } from "@/lib/booking";
+} from 'lucide-react'
+import AdminHeader from '@/components/AdminHeader'
+import Toaster from '@/components/Toaster'
+import ConfirmDialog from '@/components/ConfirmDialog'
+import CancelBookingModal from '@/components/CancelBookingModal'
+import EditServicesModal from '@/components/EditServicesModal'
+import { shareBooking } from '@/lib/share'
+import { toast } from '@/lib/toast'
+import { formatPriceVnd } from '@/lib/booking'
 import {
   formatCreatedAt,
   formatDate,
@@ -32,112 +32,109 @@ import {
   STATUS_OPTIONS,
   STATUS_STYLE,
   weekdayShort,
-} from "@/lib/status";
-import type { Session } from "@/lib/auth";
-import type { Booking, StaffMember } from "@/lib/types";
+} from '@/lib/status'
+import type { Session } from '@/lib/auth'
+import type { Booking, StaffMember } from '@/lib/types'
 
-type CatalogService = { id: number; name: string };
+type CatalogService = { id: number; name: string }
 
 type Insights = {
-  totalBookings: number;
-  priceRange: { min: number; max: number } | null;
-  topServices: { name: string; count: number; revenue: number }[];
-};
+  totalBookings: number
+  priceRange: { min: number; max: number } | null
+  topServices: { name: string; count: number; revenue: number }[]
+}
 
 const SORTS = [
-  { value: "upcoming", label: "Theo ngày hẹn" },
-  { value: "newest", label: "Mới nhất" },
-  { value: "price_desc", label: "Số tiền cao nhất" },
-  { value: "price_asc", label: "Số tiền thấp nhất" },
-];
+  { value: 'upcoming', label: 'Theo ngày hẹn' },
+  { value: 'newest', label: 'Mới nhất' },
+  { value: 'price_desc', label: 'Số tiền cao nhất' },
+  { value: 'price_asc', label: 'Số tiền thấp nhất' },
+]
 
 const selectClass =
-  "rounded-lg sm:rounded-xl border border-camel-200 bg-camel-50 px-2.5 py-2 text-xs text-camel-800 outline-none ring-camel-400 focus:ring-2 sm:px-3 sm:py-2.5 sm:text-sm";
+  'rounded-lg sm:rounded-xl border border-camel-200 bg-camel-50 px-2.5 py-2 text-xs text-camel-800 outline-none ring-camel-400 focus:ring-2 sm:px-3 sm:py-2.5 sm:text-sm'
 
 // Ẩn icon lịch mặc định của trình duyệt (WebKit/Safari/Chrome) để tránh vỡ layout và tràn chữ
-const dateInputClass = `${selectClass} w-full min-w-0`;
+const dateInputClass = `${selectClass} w-full min-w-0`
 
 export default function AllBookings({ session }: { session: Session }) {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [staff, setStaff] = useState<StaffMember[]>([]);
-  const [serviceNames, setServiceNames] = useState<string[]>([]);
-  const [insights, setInsights] = useState<Insights | null>(null);
-  const [staffId, setStaffId] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [service, setService] = useState("");
-  const [status, setStatus] = useState("");
-  const [sort, setSort] = useState("upcoming");
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [pageSize] = useState(20);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [completeTarget, setCompleteTarget] = useState<Booking | null>(null);
-  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
-  const [editTarget, setEditTarget] = useState<Booking | null>(null);
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [staff, setStaff] = useState<StaffMember[]>([])
+  const [serviceNames, setServiceNames] = useState<string[]>([])
+  const [insights, setInsights] = useState<Insights | null>(null)
+  const [staffId, setStaffId] = useState('')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [service, setService] = useState('')
+  const [status, setStatus] = useState('')
+  const [sort, setSort] = useState('upcoming')
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const [pageSize] = useState(20)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const [copiedId, setCopiedId] = useState<number | null>(null)
+  const [completeTarget, setCompleteTarget] = useState<Booking | null>(null)
+  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null)
+  const [editTarget, setEditTarget] = useState<Booking | null>(null)
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
 
   const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (staffId) count++;
-    if (service) count++;
-    if (status) count++;
-    if (dateFrom) count++;
-    if (dateTo) count++;
-    if (sort !== "upcoming") count++;
-    return count;
-  }, [staffId, service, status, dateFrom, dateTo, sort]);
+    let count = 0
+    if (staffId) count++
+    if (service) count++
+    if (status) count++
+    if (dateFrom) count++
+    if (dateTo) count++
+    if (sort !== 'upcoming') count++
+    return count
+  }, [staffId, service, status, dateFrom, dateTo, sort])
 
   const resetFilters = () => {
-    setStaffId("");
-    setDateFrom("");
-    setDateTo("");
-    setService("");
-    setStatus("");
-    setSort("upcoming");
-  };
+    setStaffId('')
+    setDateFrom('')
+    setDateTo('')
+    setService('')
+    setStatus('')
+    setSort('upcoming')
+  }
 
   const filters = useMemo(
     () => ({ staffId, dateFrom, dateTo, service, status }),
     [staffId, dateFrom, dateTo, service, status],
-  );
+  )
 
   const loadStaffAndServices = useCallback(async () => {
     try {
-      const [staffRes, catalogRes] = await Promise.all([
-        fetch("/api/staff"),
-        fetch("/api/catalog"),
-      ]);
+      const [staffRes, catalogRes] = await Promise.all([fetch('/api/staff'), fetch('/api/catalog')])
       if (staffRes.ok) {
-        const data = await staffRes.json().catch(() => null);
-        setStaff(data?.staff ?? []);
+        const data = await staffRes.json().catch(() => null)
+        setStaff(data?.staff ?? [])
       }
       if (catalogRes.ok) {
-        const data = await catalogRes.json().catch(() => null);
-        const names = (
-          (data?.categories ?? []) as { services: CatalogService[] }[]
-        ).flatMap((cat) => cat.services.map((service) => service.name));
-        setServiceNames(names);
+        const data = await catalogRes.json().catch(() => null)
+        const names = ((data?.categories ?? []) as { services: CatalogService[] }[]).flatMap(
+          (cat) => cat.services.map((service) => service.name),
+        )
+        setServiceNames(names)
       }
     } catch {}
-  }, []);
+  }, [])
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (filters.staffId) params.set("staffId", filters.staffId);
-    if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
-    if (filters.dateTo) params.set("dateTo", filters.dateTo);
-    if (filters.service) params.set("service", filters.service);
-    if (filters.status) params.set("status", filters.status);
-    if (sort !== "upcoming") params.set("sort", sort);
-    params.set("page", String(page));
-    params.set("pageSize", String(pageSize));
+    setLoading(true)
+    const params = new URLSearchParams()
+    if (filters.staffId) params.set('staffId', filters.staffId)
+    if (filters.dateFrom) params.set('dateFrom', filters.dateFrom)
+    if (filters.dateTo) params.set('dateTo', filters.dateTo)
+    if (filters.service) params.set('service', filters.service)
+    if (filters.status) params.set('status', filters.status)
+    if (sort !== 'upcoming') params.set('sort', sort)
+    params.set('page', String(page))
+    params.set('pageSize', String(pageSize))
     try {
       const [listRes, insightRes] = await Promise.all([
         fetch(`/api/bookings?${params.toString()}`),
@@ -151,85 +148,78 @@ export default function AllBookings({ session }: { session: Session }) {
             }).filter(([, value]) => value) as [string, string][],
           ).toString()}`,
         ),
-      ]);
+      ])
       if (listRes.status === 401) {
-        window.location.href = "/login";
-        return;
+        window.location.href = '/login'
+        return
       }
-      const data = await listRes.json().catch(() => null);
+      const data = await listRes.json().catch(() => null)
       if (!listRes.ok || !data) {
-        setLoadError(data?.error || "Không thể tải danh sách đơn.");
-        setBookings([]);
+        setLoadError(data?.error || 'Không thể tải danh sách đơn.')
+        setBookings([])
       } else {
-        setBookings(data.bookings ?? []);
-        setTotal(data.total ?? 0);
-        setTotalPages(data.totalPages ?? 1);
-        setLoadError("");
+        setBookings(data.bookings ?? [])
+        setTotal(data.total ?? 0)
+        setTotalPages(data.totalPages ?? 1)
+        setLoadError('')
       }
       if (insightRes.ok) {
-        const ins = await insightRes.json().catch(() => null);
-        if (ins && !ins.error) setInsights(ins);
+        const ins = await insightRes.json().catch(() => null)
+        if (ins && !ins.error) setInsights(ins)
       }
     } catch {
-      setLoadError("Không thể kết nối máy chủ.");
+      setLoadError('Không thể kết nối máy chủ.')
     }
-    setLoading(false);
-  }, [filters, sort, page, pageSize]);
+    setLoading(false)
+  }, [filters, sort, page, pageSize])
 
   useEffect(() => {
-    loadStaffAndServices();
-  }, [loadStaffAndServices]);
+    loadStaffAndServices()
+  }, [loadStaffAndServices])
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load()
+  }, [load])
 
   useEffect(() => {
-    setPage(1);
-  }, [filters, sort]);
+    setPage(1)
+  }, [filters, sort])
 
   // Cập nhật trạng thái ngay tại trang đơn hàng (khớp hành vi dashboard)
   const patch = async (id: number, body: Record<string, unknown>) => {
-    setBusyId(id);
+    setBusyId(id)
     try {
       const res = await fetch(`/api/bookings/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-      });
+      })
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        toast.error(data.error || "Không thể cập nhật lịch.");
-        return false;
+        const data = await res.json().catch(() => ({}))
+        toast.error(data.error || 'Không thể cập nhật lịch.')
+        return false
       }
-      await load();
-      return true;
+      await load()
+      return true
     } catch {
-      toast.error("Không thể kết nối máy chủ.");
-      return false;
+      toast.error('Không thể kết nối máy chủ.')
+      return false
     } finally {
-      setBusyId(null);
+      setBusyId(null)
     }
-  };
+  }
 
   const share = async (booking: Booking) => {
-    setBusyId(booking.id);
-    const result = await shareBooking(booking);
-    setBusyId(null);
-    if (result === "copied") {
-      setCopiedId(booking.id);
-      setTimeout(
-        () =>
-          setCopiedId((current) => (current === booking.id ? null : current)),
-        2500,
-      );
+    setBusyId(booking.id)
+    const result = await shareBooking(booking)
+    setBusyId(null)
+    if (result === 'copied') {
+      setCopiedId(booking.id)
+      setTimeout(() => setCopiedId((current) => (current === booking.id ? null : current)), 2500)
     }
-  };
+  }
 
-  const topMax = Math.max(
-    1,
-    ...(insights?.topServices ?? []).map((service) => service.count),
-  );
+  const topMax = Math.max(1, ...(insights?.topServices ?? []).map((service) => service.count))
 
   return (
     <div className="min-h-screen bg-camel-50 text-camel-900">
@@ -239,8 +229,7 @@ export default function AllBookings({ session }: { session: Session }) {
       <main className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-10">
         <h1 className="font-serif text-2xl text-camel-900">Đơn hàng</h1>
         <p className="mt-1 text-sm text-camel-600">
-          Toàn bộ lịch hẹn của tiệm — lọc theo nhân viên, ngày, dịch vụ và số
-          tiền.
+          Toàn bộ lịch hẹn của tiệm — lọc theo nhân viên, ngày, dịch vụ và số tiền.
         </p>
 
         {/* Dải tổng quan theo bộ lọc hiện tại */}
@@ -254,8 +243,7 @@ export default function AllBookings({ session }: { session: Session }) {
             </p>
             {insights?.priceRange && (
               <p className="mt-1 text-xs text-camel-600">
-                {formatMoney(insights.priceRange.min)} –{" "}
-                {formatMoney(insights.priceRange.max)}
+                {formatMoney(insights.priceRange.min)} – {formatMoney(insights.priceRange.max)}
               </p>
             )}
           </div>
@@ -265,33 +253,29 @@ export default function AllBookings({ session }: { session: Session }) {
             </p>
             <div className="mt-2.5 space-y-2">
               {(insights?.topServices ?? []).length === 0 && (
-                <p className="text-sm text-camel-500">
-                  Chưa có dữ liệu cho bộ lọc này.
-                </p>
+                <p className="text-sm text-camel-500">Chưa có dữ liệu cho bộ lọc này.</p>
               )}
-              {(insights?.topServices ?? [])
-                .slice(0, 5)
-                .map((service, index) => (
-                  <div key={service.name} className="flex items-center gap-3">
-                    <span
-                      className="w-40 min-w-0 truncate text-sm text-camel-800"
-                      title={service.name}
-                    >
-                      {index + 1}. {service.name}
-                    </span>
-                    <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-camel-100">
-                      <div
-                        className="h-full rounded-full bg-camel-700"
-                        style={{
-                          width: `${Math.max(6, Math.round((service.count / topMax) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="shrink-0 text-xs font-semibold text-camel-700">
-                      {service.count} lần
-                    </span>
+              {(insights?.topServices ?? []).slice(0, 5).map((service, index) => (
+                <div key={service.name} className="flex items-center gap-3">
+                  <span
+                    className="w-40 min-w-0 truncate text-sm text-camel-800"
+                    title={service.name}
+                  >
+                    {index + 1}. {service.name}
+                  </span>
+                  <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-camel-100">
+                    <div
+                      className="h-full rounded-full bg-camel-700"
+                      style={{
+                        width: `${Math.max(6, Math.round((service.count / topMax) * 100))}%`,
+                      }}
+                    />
                   </div>
-                ))}
+                  <span className="shrink-0 text-xs font-semibold text-camel-700">
+                    {service.count} lần
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -312,11 +296,7 @@ export default function AllBookings({ session }: { session: Session }) {
                   {activeFilterCount}
                 </span>
               )}
-              {mobileFilterOpen ? (
-                <ChevronUp size={13} />
-              ) : (
-                <ChevronDown size={13} />
-              )}
+              {mobileFilterOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
             </button>
             {activeFilterCount > 0 && (
               <button
@@ -332,7 +312,7 @@ export default function AllBookings({ session }: { session: Session }) {
           {/* Lưới các ô lọc: mobile 2 cột gọn gàng, desktop 6 cột */}
           <div
             className={`mt-2.5 grid-cols-2 gap-2 sm:mt-0 sm:grid sm:gap-2.5 lg:grid-cols-3 xl:grid-cols-6 ${
-              mobileFilterOpen ? "grid" : "hidden sm:grid"
+              mobileFilterOpen ? 'grid' : 'hidden sm:grid'
             }`}
           >
             <label className="block">
@@ -413,9 +393,7 @@ export default function AllBookings({ session }: { session: Session }) {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-semibold text-camel-600">
-                Đến ngày
-              </span>
+              <span className="mb-1 block text-[11px] font-semibold text-camel-600">Đến ngày</span>
               <input
                 type="date"
                 value={dateTo}
@@ -454,19 +432,17 @@ export default function AllBookings({ session }: { session: Session }) {
             ))
           ) : bookings.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-camel-300 bg-camel-100/30 p-14 text-center">
-              <p className="font-serif text-2xl text-camel-800">
-                Không có đơn nào khớp bộ lọc
-              </p>
+              <p className="font-serif text-2xl text-camel-800">Không có đơn nào khớp bộ lọc</p>
               <p className="mt-2 text-sm text-camel-600">
                 Thử xóa bớt bộ lọc hoặc chọn khoảng ngày rộng hơn.
               </p>
             </div>
           ) : (
             bookings.map((booking) => {
-              const expanded = expandedId === booking.id;
-              const services = booking.services ?? [];
-              const [year, month, day] = booking.bookingDate.split("-");
-              const showYear = year !== String(new Date().getFullYear());
+              const expanded = expandedId === booking.id
+              const services = booking.services ?? []
+              const [year, month, day] = booking.bookingDate.split('-')
+              const showYear = year !== String(new Date().getFullYear())
               return (
                 <article
                   key={booking.id}
@@ -481,9 +457,7 @@ export default function AllBookings({ session }: { session: Session }) {
                       <span className="font-serif text-xl leading-none text-camel-900 md:mt-1.5">
                         {day}/{month}
                         {showYear && (
-                          <span className="text-sm font-normal text-camel-500">
-                            /{year}
-                          </span>
+                          <span className="text-sm font-normal text-camel-500">/{year}</span>
                         )}
                       </span>
                       <span className="text-sm font-bold text-camel-800 md:mt-1.5">
@@ -498,9 +472,9 @@ export default function AllBookings({ session }: { session: Session }) {
                           {booking.customerName}
                         </h3>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${booking.source === "WALKIN" ? "bg-camel-800 text-camel-50" : "border border-camel-300 bg-camel-100 text-camel-700"}`}
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${booking.source === 'WALKIN' ? 'bg-camel-800 text-camel-50' : 'border border-camel-300 bg-camel-100 text-camel-700'}`}
                         >
-                          {booking.source === "WALKIN" ? "Tại quầy" : "Online"}
+                          {booking.source === 'WALKIN' ? 'Tại quầy' : 'Online'}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${STATUS_STYLE[booking.status]}`}
@@ -540,16 +514,16 @@ export default function AllBookings({ session }: { session: Session }) {
                       </div>
                       <p
                         className="mt-1.5 truncate text-sm text-camel-700"
-                        title={services.map((service) => service.vi).join(", ")}
+                        title={services.map((service) => service.vi).join(', ')}
                       >
                         <span className="font-semibold text-camel-900">
                           {formatMoney(booking.totalPrice)}
                         </span>
                         <span className="mx-1.5 text-camel-300">·</span>
-                        {services[0]?.vi ?? "—"}
+                        {services[0]?.vi ?? '—'}
                         {services.length > 1 && (
                           <span className="text-camel-600">
-                            {" "}
+                            {' '}
                             +{services.length - 1} dịch vụ khác
                           </span>
                         )}
@@ -558,33 +532,30 @@ export default function AllBookings({ session }: { session: Session }) {
 
                     {/* Hành động: nút chính luôn nổi nhất, "Chi tiết" cùng hàng để không lệch bố cục */}
                     <div className="grid w-full grid-cols-2 gap-1.5 sm:gap-2 md:w-auto md:shrink-0 md:flex-row md:flex-wrap md:justify-end">
-                      {booking.status === "PENDING" && (
+                      {booking.status === 'PENDING' && (
                         <button
-                          onClick={() =>
-                            patch(booking.id, { status: "CONFIRMED" })
-                          }
+                          onClick={() => patch(booking.id, { status: 'CONFIRMED' })}
                           disabled={busyId === booking.id}
                           className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <Check size={13} /> Xác nhận
                         </button>
                       )}
-                      {booking.status === "CONFIRMED" && (
+                      {booking.status === 'CONFIRMED' && (
                         <button
                           onClick={() => setCompleteTarget(booking)}
                           disabled={busyId === booking.id || !booking.staff}
                           title={
                             booking.staff
                               ? undefined
-                              : "Cần giao nhân viên phụ trách trước khi hoàn thành"
+                              : 'Cần giao nhân viên phụ trách trước khi hoàn thành'
                           }
                           className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
                           <CheckCheck size={13} /> Hoàn thành
                         </button>
                       )}
-                      {(booking.status === "PENDING" ||
-                        booking.status === "CONFIRMED") && (
+                      {(booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
                         <button
                           onClick={() => setEditTarget(booking)}
                           disabled={busyId === booking.id}
@@ -594,8 +565,7 @@ export default function AllBookings({ session }: { session: Session }) {
                           <Pencil size={13} /> Sửa dịch vụ
                         </button>
                       )}
-                      {(booking.status === "PENDING" ||
-                        booking.status === "CONFIRMED") && (
+                      {(booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
                         <button
                           onClick={() => setCancelTarget(booking)}
                           disabled={busyId === booking.id}
@@ -604,36 +574,28 @@ export default function AllBookings({ session }: { session: Session }) {
                           <Ban size={13} /> Hủy
                         </button>
                       )}
-                      {booking.status === "COMPLETED" && (
+                      {booking.status === 'COMPLETED' && (
                         <button
                           onClick={() => share(booking)}
                           disabled={busyId === booking.id}
                           className="inline-flex w-full min-h-9 items-center justify-center gap-1.5 rounded-full bg-camel-800 px-3 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] md:w-auto"
                         >
-                          <Share2 size={13} />{" "}
-                          {copiedId === booking.id ? "Đã copy ✓" : "Chia sẻ"}
+                          <Share2 size={13} /> {copiedId === booking.id ? 'Đã copy ✓' : 'Chia sẻ'}
                         </button>
                       )}
                       <button
                         onClick={() =>
-                          setExpandedId((current) =>
-                            current === booking.id ? null : booking.id,
-                          )
+                          setExpandedId((current) => (current === booking.id ? null : booking.id))
                         }
                         className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-camel-200 bg-camel-100 px-3 py-1.5 text-xs font-medium text-camel-700 transition hover:bg-camel-200 sm:min-h-10 sm:px-4 sm:py-2 sm:text-[13px] ${
-                          booking.status === "PENDING" ||
-                          booking.status === "CONFIRMED" ||
-                          booking.status === "COMPLETED"
-                            ? "md:col-span-1"
-                            : "col-span-2 md:col-span-1"
+                          booking.status === 'PENDING' ||
+                          booking.status === 'CONFIRMED' ||
+                          booking.status === 'COMPLETED'
+                            ? 'md:col-span-1'
+                            : 'col-span-2 md:col-span-1'
                         }`}
                       >
-                        Chi tiết{" "}
-                        {expanded ? (
-                          <ChevronUp size={12} />
-                        ) : (
-                          <ChevronDown size={12} />
-                        )}
+                        Chi tiết {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                       </button>
                     </div>
                   </div>
@@ -645,27 +607,23 @@ export default function AllBookings({ session }: { session: Session }) {
                           <Users size={11} /> Nhân viên phụ trách
                         </span>
                         <select
-                          value={booking.staff?.id ?? ""}
+                          value={booking.staff?.id ?? ''}
                           onChange={(event) => {
-                            const value = event.target.value;
+                            const value = event.target.value
                             patch(booking.id, {
-                              staffId: value === "" ? null : Number(value),
-                            });
+                              staffId: value === '' ? null : Number(value),
+                            })
                           }}
                           disabled={busyId === booking.id}
                           className={`${selectClass} w-full`}
                         >
                           <option value="">Chưa có nhân viên</option>
                           {staff
-                            .filter(
-                              (member) =>
-                                member.isActive ||
-                                member.id === booking.staff?.id,
-                            )
+                            .filter((member) => member.isActive || member.id === booking.staff?.id)
                             .map((member) => (
                               <option key={member.id} value={member.id}>
                                 {member.name}
-                                {member.isActive ? "" : " (đã khóa)"}
+                                {member.isActive ? '' : ' (đã khóa)'}
                               </option>
                             ))}
                         </select>
@@ -695,24 +653,21 @@ export default function AllBookings({ session }: { session: Session }) {
                             </div>
                           ))}
                         </div>
-                        {booking.status === "CANCELLED" &&
-                          booking.cancelReason && (
-                            <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                              <span className="font-bold">Lý do hủy:</span>{" "}
-                              {booking.cancelReason}
-                            </p>
-                          )}
+                        {booking.status === 'CANCELLED' && booking.cancelReason && (
+                          <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            <span className="font-bold">Lý do hủy:</span> {booking.cancelReason}
+                          </p>
+                        )}
                         {booking.note && (
                           <p className="mt-3 rounded-xl border border-camel-200 bg-camel-100/60 px-4 py-3 text-sm text-camel-700">
-                            <span className="font-bold">Ghi chú:</span>{" "}
-                            {booking.note}
+                            <span className="font-bold">Ghi chú:</span> {booking.note}
                           </p>
                         )}
                       </div>
                     </div>
                   )}
                 </article>
-              );
+              )
             })
           )}
         </div>
@@ -732,9 +687,7 @@ export default function AllBookings({ session }: { session: Session }) {
                 Trước
               </button>
               <button
-                onClick={() =>
-                  setPage((current) => Math.min(totalPages, current + 1))
-                }
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 disabled={page >= totalPages || loading}
                 className="inline-flex min-h-9 items-center rounded-full bg-camel-800 px-3.5 py-1.5 text-xs font-medium text-camel-50 transition hover:bg-camel-700 disabled:opacity-50 sm:min-h-10 sm:px-5 sm:py-2 sm:text-sm"
               >
@@ -753,8 +706,8 @@ export default function AllBookings({ session }: { session: Session }) {
           busy={busyId === completeTarget.id}
           onCancel={() => setCompleteTarget(null)}
           onConfirm={async () => {
-            const ok = await patch(completeTarget.id, { status: "COMPLETED" });
-            if (ok) setCompleteTarget(null);
+            const ok = await patch(completeTarget.id, { status: 'COMPLETED' })
+            if (ok) setCompleteTarget(null)
           }}
         />
       )}
@@ -766,10 +719,10 @@ export default function AllBookings({ session }: { session: Session }) {
           onClose={() => setCancelTarget(null)}
           onConfirm={async (reason) => {
             const ok = await patch(cancelTarget.id, {
-              status: "CANCELLED",
+              status: 'CANCELLED',
               cancelReason: reason,
-            });
-            if (ok) setCancelTarget(null);
+            })
+            if (ok) setCancelTarget(null)
           }}
         />
       )}
@@ -780,11 +733,11 @@ export default function AllBookings({ session }: { session: Session }) {
           busy={busyId === editTarget.id}
           onClose={() => setEditTarget(null)}
           onSaved={() => {
-            setEditTarget(null);
-            load();
+            setEditTarget(null)
+            load()
           }}
         />
       )}
     </div>
-  );
+  )
 }

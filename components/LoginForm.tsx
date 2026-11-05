@@ -40,9 +40,15 @@ export default function LoginForm() {
     <main className="flex min-h-screen items-center justify-center bg-camel-50 px-5 py-12">
       <div className="w-full max-w-md rounded-[2rem] border border-camel-200 bg-camel-50 p-8 shadow-[0_18px_50px_rgba(74,52,28,0.12)] sm:p-10">
         <div className="text-center">
-          <img src="/images/logo/kaylee-logo-nau.png" alt="Kaylee Beauty Studio" className="mx-auto h-14 w-auto" />
+          <img
+            src="/images/logo/kaylee-logo-nau.png"
+            alt="Kaylee Beauty Studio"
+            className="mx-auto h-14 w-auto"
+          />
           <h1 className="mt-6 font-serif text-3xl text-camel-900">Quản lý đặt lịch</h1>
-          <p className="mt-2 text-sm text-camel-700/80">Kaylee Beauty Studio — trang dành cho chủ tiệm</p>
+          <p className="mt-2 text-sm text-camel-700/80">
+            Kaylee Beauty Studio — trang dành cho chủ tiệm
+          </p>
         </div>
         <form onSubmit={submit} className="mt-8 space-y-5">
           <label className="block text-sm font-semibold text-camel-900">
@@ -72,7 +78,11 @@ export default function LoginForm() {
               />
             </div>
           </label>
-          {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+          {error && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+              {error}
+            </p>
+          )}
           <button
             type="submit"
             disabled={busy}

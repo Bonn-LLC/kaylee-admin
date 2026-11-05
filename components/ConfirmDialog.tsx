@@ -20,7 +20,10 @@ export default function ConfirmDialog({
 }) {
   return (
     // Mobile: bottom sheet; từ sm: dialog căn giữa
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-camel-900/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onCancel}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-camel-900/40 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onCancel}
+    >
       <div
         className="w-full rounded-t-[2rem] bg-camel-50 p-5 shadow-2xl sm:max-w-md sm:rounded-[2rem] sm:p-7"
         onClick={(event) => event.stopPropagation()}

@@ -24,7 +24,7 @@ jobs:
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             export PATH=$PATH:/usr/local/bin:~/.nvm/versions/node/$(nvm current)/bin
-          
+
             cd /var/www/kaylee-beauty-admin
 
             # Fetch và checkout code mới nhất từ nhánh dev
@@ -37,7 +37,3 @@ jobs:
             # Reload ứng dụng với PM2
             pm2 reload kaylee-admin || pm2 start npm --name "kaylee-admin" -- run start
             pm2 save
-            
-      
-        
-          
