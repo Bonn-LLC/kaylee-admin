@@ -1,5 +1,5 @@
 # Stage 1: Builder 
-FROM node:20-slim as deps
+FROM node:24-slim as deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -7,7 +7,7 @@ RUN npm ci
 
 
 # Stage 2: Runner 
-FROM node:20-slim as builder
+FROM node:24-slim as builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -20,7 +20,7 @@ ENV API_URL=$API_URL
 RUN npm run build
 
 # Stage 3: Runner
-FROM node:20-slim as runner
+FROM node:24-slim as runner
 WORKDIR /app
 
 ENV NODE_ENV=production
